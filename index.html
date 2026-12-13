@@ -419,24 +419,24 @@ var QUOTES=[
 ["رضا به داده بده وز جبین گره بگشا\nکه بر من و تو در اختیار نگشاده‌ست","حافظ"],
 ["مجال عیش فراهم نمی‌شود حافظ\nتو را که خاطر شادی و حال خوش باشد","حافظ"]];
 
-/* prices snapshot — 19 Azar 1405 / 10 Dec 2026 (alanchand.com, fanavaran.ca) */
+/* prices snapshot — 22 Azar 1405 / 13 Dec 2026 (iran-market TGJU + nabz) */
 var ASSETS=[
- {id:"usd",name:"US Dollar",code:"USD",sym:"$",color:"#1a7f4b",price:295650,ch:0,unit:"Toman",core:1},
- {id:"eur",name:"Euro",code:"EUR",sym:"€",color:"#2456a6",price:321700,ch:0.03,unit:"Toman",core:1},
- {id:"gbp",name:"British Pound",code:"GBP",sym:"£",color:"#5b3a8e",price:381600,ch:0,unit:"Toman",core:1},
- {id:"aed",name:"UAE Dirham",code:"AED",sym:"د.إ",color:"#0e7c66",price:80500,ch:0.01,unit:"Toman",core:1},
- {id:"gold18",name:"Gold 18K (gram)",code:"GOLD",sym:"Au",color:"#c9930a",price:26351630,ch:0,unit:"Toman",core:1},
- {id:"emami",name:"Emami Coin",code:"COIN",sym:"◉",color:"#b8860b",price:265000000,ch:0,unit:"Toman",core:1},
+ {id:"usd",name:"US Dollar",code:"USD",sym:"$",color:"#1a7f4b",price:289150,ch:0.49,unit:"Toman",core:1},
+ {id:"eur",name:"Euro",code:"EUR",sym:"€",color:"#2456a6",price:315630,ch:0.75,unit:"Toman",core:1},
+ {id:"gbp",name:"British Pound",code:"GBP",sym:"£",color:"#5b3a8e",price:377570,ch:0.75,unit:"Toman",core:1},
+ {id:"aed",name:"UAE Dirham",code:"AED",sym:"د.إ",color:"#0e7c66",price:79310,ch:0.01,unit:"Toman",core:1},
+ {id:"gold18",name:"Gold 18K (gram)",code:"GOLD",sym:"Au",color:"#c9930a",price:25781900,ch:0.71,unit:"Toman",core:1},
+ {id:"emami",name:"Emami Coin",code:"COIN",sym:"◉",color:"#b8860b",price:258980000,ch:0.7,unit:"Toman",core:1},
  {id:"ounce",name:"Gold Ounce",code:"XAU",sym:"oz",color:"#8a6d1f",price:3800.28,ch:0.49,unit:"USD",core:1},
- {id:"try",name:"Turkish Lira",code:"TRY",sym:"₺",color:"#c0392b",price:5870,ch:-0.17,unit:"Toman"},
- {id:"cny",name:"Chinese Yuan",code:"CNY",sym:"¥",color:"#b03a2e",price:44420,ch:0.05,unit:"Toman"},
- {id:"cad",name:"Canadian Dollar",code:"CAD",sym:"C$",color:"#a93226",price:206800,ch:0.15,unit:"Toman"},
- {id:"aud",name:"Australian Dollar",code:"AUD",sym:"A$",color:"#1f618d",price:194900,ch:0.10,unit:"Toman"},
- {id:"chf",name:"Swiss Franc",code:"CHF",sym:"Fr",color:"#922b21",price:346700,ch:0.23,unit:"Toman"},
- {id:"rub",name:"Russian Ruble",code:"RUB",sym:"₽",color:"#2e5a88",price:3600,ch:0,unit:"Toman"},
- {id:"half",name:"Half Coin",code:"COIN",sym:"◉",color:"#b8860b",price:137500000,ch:0,unit:"Toman"},
- {id:"quarter",name:"Quarter Coin",code:"COIN",sym:"◉",color:"#b8860b",price:73800000,ch:0,unit:"Toman"},
- {id:"mesghal",name:"Gold Mesghal",code:"GOLD",sym:"Au",color:"#c9930a",price:114150000,ch:0,unit:"Toman"}
+ {id:"try",name:"Turkish Lira",code:"TRY",sym:"₺",color:"#c0392b",price:5790,ch:-0.17,unit:"Toman"},
+ {id:"cny",name:"Chinese Yuan",code:"CNY",sym:"¥",color:"#b03a2e",price:43700,ch:0.05,unit:"Toman"},
+ {id:"cad",name:"Canadian Dollar",code:"CAD",sym:"C$",color:"#a93226",price:202500,ch:0.15,unit:"Toman"},
+ {id:"aud",name:"Australian Dollar",code:"AUD",sym:"A$",color:"#1f618d",price:190100,ch:0.10,unit:"Toman"},
+ {id:"chf",name:"Swiss Franc",code:"CHF",sym:"Fr",color:"#922b21",price:337600,ch:0.23,unit:"Toman"},
+ {id:"rub",name:"Russian Ruble",code:"RUB",sym:"₽",color:"#2e5a88",price:3520,ch:0,unit:"Toman"},
+ {id:"half",name:"Half Coin",code:"COIN",sym:"◉",color:"#b8860b",price:136000000,ch:0,unit:"Toman"},
+ {id:"quarter",name:"Quarter Coin",code:"COIN",sym:"◉",color:"#b8860b",price:72600000,ch:0,unit:"Toman"},
+ {id:"mesghal",name:"Gold Mesghal",code:"GOLD",sym:"Au",color:"#c9930a",price:111150000,ch:0,unit:"Toman"}
 ];
 
 /* ---------- helpers ---------- */
@@ -699,52 +699,62 @@ function setTab(price){
 $("tabCal").addEventListener("click",function(){setTab(false)});
 $("tabPrice").addEventListener("click",function(){setTab(true)});
 
-/* ---------- live prices: nabz (updated every ~30 min), fallback iran-market, fallback snapshot ---------- */
+/* ---------- live prices: iran-market first (fresh, every ~30 min) for the 5 core assets,
+   nabz fills the rest; if one source fails the other still updates; fallback snapshot ---------- */
 var LIVE_MAP={usd:"usd",eur:"eur",gbp:"gbp",aed:"aed",gold18:"gold_18k",emami:"coin_emami",ounce:"gold_ounce",try:"try",cny:"cny",cad:"cad",aud:"aud",chf:"chf",rub:"rub",half:"coin_half",quarter:"coin_quarter",mesghal:"gold_mesghal"};
 var LIVE_MAP2={usd:"USD_IRR_FREE",eur:"EUR_IRR_FREE",gbp:"GBP_IRR_FREE",gold18:"GOLD_18K_IRR",emami:"COIN_EMAMI_IRR"};
-function applyLive(data, label){
+function applyLive(data, label, chMap){
   var updated=0;
   ASSETS.forEach(function(a){
     var k=LIVE_MAP[a.id], v=data && data[k];
     if(typeof v==="number" && v>0){a.price=v; updated++;}
+    if(chMap && typeof chMap[a.id]==="number") a.ch=chMap[a.id];
   });
   if(!updated) return false;
   var asof=$("asof");
   if(asof) asof.textContent="Prices in Toman · "+label;
   var src=$("priceSrc");
-  if(src) src.textContent="منبع قیمت‌ها: نبض بازار (nabz) — به‌روز شده: "+label;
+  if(src) src.textContent="منبع قیمت‌ها: ایران مارکت (TGJU) + نبض بازار — به‌روز شده: "+label;
   renderPrices(); renderAdd();
   return true;
 }
 function refreshPrices(){
-  fetch("https://raw.githubusercontent.com/itsyebekhe/nabz/main/market.json",{cache:"no-store"})
+  var nabzP=fetch("https://raw.githubusercontent.com/itsyebekhe/nabz/main/market.json",{cache:"no-store"})
     .then(function(r){if(!r.ok) throw new Error("nabz "+r.status); return r.json();})
-    .then(function(d){
-      var label=(d.date_shamsi_full||d.date_shamsi||"")+(d.time?" · ساعت "+d.time+" تهران":"");
-      if(!applyLive(d,label)) throw new Error("no prices");
-    })
-    .catch(function(){
-      fetch("https://raw.githubusercontent.com/iran-market/iran-market.github.io/main/data/popular.json",{cache:"no-store"})
-        .then(function(r){if(!r.ok) throw new Error("iran-market "+r.status); return r.json();})
-        .then(function(j){
-          var map={};
-          (j.data||[]).forEach(function(x){map[x.symbol]=x.price;});
-          var d2={};
-          ASSETS.forEach(function(a){var s=LIVE_MAP2[a.id]; if(s && map[s]) d2[LIVE_MAP[a.id]]=map[s];});
-          var label="امروز";
-          var first=(j.data||[])[0];
-          if(first && first.timestamp_jalali) label=first.timestamp_jalali;
-          if(!applyLive(d2,label)) throw new Error("no prices 2");
-          var src=$("priceSrc");
-          if(src) src.textContent="منبع قیمت‌ها: iran-market (TGJU) — به‌روز شده: "+label;
-        })
-        .catch(function(){
-          var asof=$("asof");
-          if(asof) asof.textContent="Prices in Toman · 19 Azar 1405 (10 Dec 2026) — آفلاین";
-          var src=$("priceSrc");
-          if(src) src.textContent="منبع قیمت‌ها: alanchand.com و fanavaran.ca — قیمت‌های ۱۹ آذر ۱۴۰۵ (آفلاین، نسخه ذخیره‌شده).";
-        });
-    });
+    .catch(function(){return null;});
+  var imP=fetch("https://raw.githubusercontent.com/iran-market/iran-market.github.io/main/data/popular.json",{cache:"no-store"})
+    .then(function(r){if(!r.ok) throw new Error("iran-market "+r.status); return r.json();})
+    .catch(function(){return null;});
+  Promise.all([nabzP,imP]).then(function(res){
+    var nabz=res[0], im=res[1], merged={}, chMap={}, label="", ok=false;
+    if(nabz){
+      Object.keys(nabz).forEach(function(k){if(typeof nabz[k]==="number") merged[k]=nabz[k];});
+      label=(nabz.date_shamsi_full||nabz.date_shamsi||"")+(nabz.time?" · ساعت "+nabz.time+" تهران":"");
+    }
+    if(im && im.data){
+      var first=im.data[0];
+      im.data.forEach(function(x){
+        var id=null;
+        Object.keys(LIVE_MAP2).forEach(function(k){if(LIVE_MAP2[k]===x.symbol) id=k;});
+        if(id && typeof x.price==="number" && x.price>0){
+          merged[LIVE_MAP[id]]=x.price;
+          if(typeof x.change_pct==="number") chMap[id]=x.change_pct;
+        }
+      });
+      if(first && first.timestamp_jalali){
+        var parts=first.timestamp_jalali.split(" ");
+        var hm=parts[1]?parts[1].slice(0,5):"";
+        label=(nabz&&nabz.date_shamsi_full?nabz.date_shamsi_full:"۲۲ آذر ۱۴۰۵")+(hm?" · ساعت "+hm+" تهران":"");
+      }
+    }
+    if(Object.keys(merged).length) ok=applyLive(merged,label,chMap);
+    if(!ok){
+      var asof=$("asof");
+      if(asof) asof.textContent="Prices in Toman · 22 Azar 1405 (13 Dec 2026) — آفلاین";
+      var src=$("priceSrc");
+      if(src) src.textContent="منبع قیمت‌ها: قیمت‌های ۲۲ آذر ۱۴۰۵ (آفلاین، نسخه ذخیره‌شده).";
+    }
+  });
 }
 
 renderToday();renderCal();renderPrices();renderAdd();
