@@ -168,7 +168,7 @@ footer .maker{font-weight:800;color:var(--ink)}
     <div class="phead">
       <div>
         <h2>Jibe Khali</h2>
-        <div class="asof">Prices in Toman · 19 Azar 1405 (10 Dec 2026)</div>
+        <div class="asof" id="asof">در حال به‌روزرسانی قیمت‌ها…</div>
       </div>
       <div class="tools">
         <button id="viewBtn" aria-label="Grid or list">List</button>
@@ -177,7 +177,7 @@ footer .maker{font-weight:800;color:var(--ink)}
     </div>
     <div class="addpanel" id="addPanel"></div>
     <div class="pgrid" id="pgrid"></div>
-    <p class="src">منبع قیمت‌ها: <a href="https://alanchand.com/" target="_blank" rel="noopener">alanchand.com</a> و <a href="https://fanavaran.ca/en/tools/currency" target="_blank" rel="noopener">fanavaran.ca</a> — قیمت‌های ۱۹ آذر ۱۴۰۵.</p>
+    <p class="src" id="priceSrc">منبع قیمت‌ها: نبض بازار — در حال به‌روزرسانی…</p>
   </section>
 
   <footer>
@@ -536,7 +536,57 @@ function setTab(price){
 $("tabCal").addEventListener("click",function(){setTab(false)});
 $("tabPrice").addEventListener("click",function(){setTab(true)});
 
+/* ---------- live prices: nabz (updated every ~30 min), fallback iran-market, fallback snapshot ---------- */
+var LIVE_MAP={usd:"usd",eur:"eur",gbp:"gbp",aed:"aed",gold18:"gold_18k",emami:"coin_emami",ounce:"gold_ounce",try:"try",cny:"cny",cad:"cad",aud:"aud",chf:"chf",rub:"rub",half:"coin_half",quarter:"coin_quarter",mesghal:"gold_mesghal"};
+var LIVE_MAP2={usd:"USD_IRR_FREE",eur:"EUR_IRR_FREE",gbp:"GBP_IRR_FREE",gold18:"GOLD_18K_IRR",emami:"COIN_EMAMI_IRR"};
+function applyLive(data, label){
+  var updated=0;
+  ASSETS.forEach(function(a){
+    var k=LIVE_MAP[a.id], v=data && data[k];
+    if(typeof v==="number" && v>0){a.price=v; updated++;}
+  });
+  if(!updated) return false;
+  var asof=$("asof");
+  if(asof) asof.textContent="Prices in Toman · "+label;
+  var src=$("priceSrc");
+  if(src) src.textContent="منبع قیمت‌ها: نبض بازار (nabz) — به‌روز شده: "+label;
+  renderPrices(); renderAdd();
+  return true;
+}
+function refreshPrices(){
+  fetch("https://raw.githubusercontent.com/itsyebekhe/nabz/main/market.json",{cache:"no-store"})
+    .then(function(r){if(!r.ok) throw new Error("nabz "+r.status); return r.json();})
+    .then(function(d){
+      var label=(d.date_shamsi_full||d.date_shamsi||"")+(d.time?" · ساعت "+d.time+" تهران":"");
+      if(!applyLive(d,label)) throw new Error("no prices");
+    })
+    .catch(function(){
+      fetch("https://raw.githubusercontent.com/iran-market/iran-market.github.io/main/data/popular.json",{cache:"no-store"})
+        .then(function(r){if(!r.ok) throw new Error("iran-market "+r.status); return r.json();})
+        .then(function(j){
+          var map={};
+          (j.data||[]).forEach(function(x){map[x.symbol]=x.price;});
+          var d2={};
+          ASSETS.forEach(function(a){var s=LIVE_MAP2[a.id]; if(s && map[s]) d2[LIVE_MAP[a.id]]=map[s];});
+          var label="امروز";
+          var first=(j.data||[])[0];
+          if(first && first.timestamp_jalali) label=first.timestamp_jalali;
+          if(!applyLive(d2,label)) throw new Error("no prices 2");
+          var src=$("priceSrc");
+          if(src) src.textContent="منبع قیمت‌ها: iran-market (TGJU) — به‌روز شده: "+label;
+        })
+        .catch(function(){
+          var asof=$("asof");
+          if(asof) asof.textContent="Prices in Toman · 19 Azar 1405 (10 Dec 2026) — آفلاین";
+          var src=$("priceSrc");
+          if(src) src.textContent="منبع قیمت‌ها: alanchand.com و fanavaran.ca — قیمت‌های ۱۹ آذر ۱۴۰۵ (آفلاین، نسخه ذخیره‌شده).";
+        });
+    });
+}
+
 renderToday();renderCal();renderPrices();renderAdd();
+refreshPrices();
+setInterval(refreshPrices, 10*60*1000);
 </script>
 </body>
 </html>
