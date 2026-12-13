@@ -450,21 +450,70 @@ var sel={jy:todayJ.jy,jm:todayJ.jm,jd:todayJ.jd};
 
 var themeSeason=null; /* null = خودکار فصلی، 0 بهار، 1 تابستان، 2 پاییز، 3 زمستان */
 try{var _ts=localStorage.getItem("rozaneh-theme"); if(_ts==="spring")themeSeason=0; else if(_ts==="summer")themeSeason=1; else if(_ts==="autumn")themeSeason=2; else if(_ts==="winter")themeSeason=3;}catch(e){}
+/* پس‌زمینهٔ صفحه برای هر ماه — رنگ فصلیِ مشخص‌تر از آسمان همان ماه */
+var PAGE_BG=["#cdeeda","#fdeec0","#ffe9a8","#ffe3b3","#ffd9a0","#ffe0c2","#ffd9b8","#f2d7c9","#e3d3ea","#d3e4f2","#c9d9ea","#d8efdc"];
 function sceneSVG(jm){
   var season=themeSeason===null?Math.floor((jm-1)/3):themeSeason;
   var t=themeSeason===null?THEMES[jm-1]:THEMES[season*3];
-  var extra="",i,x,y,r;
-  if(season===0){for(i=0;i<14;i++){x=(i*53)%760+10;y=18+(i*29)%70;r=3+(i%3)*1.6;
-    extra+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+t[4]+'" opacity=".75"/>'}}
-  if(season===1){extra='<circle cx="640" cy="46" r="30" fill="#fff3b0"/><circle cx="640" cy="46" r="44" fill="#fff3b0" opacity=".35"/>'}
-  if(season===2){for(i=0;i<16;i++){x=(i*47)%760+8;y=14+(i*37)%95;
-    extra+='<ellipse cx="'+x+'" cy="'+y+'" rx="6" ry="3.4" fill="'+t[4]+'" opacity=".8" transform="rotate('+(i*37%70-35)+' '+x+' '+y+')"/>'}}
-  if(season===3){for(i=0;i<34;i++){x=(i*41)%770+4;y=8+(i*23)%130;r=1.6+(i%3);
-    extra+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#fff" opacity=".9"/>'}}
+  var extra="",i,x,y,r,sky0=t[0],sky1=t[1];
+  /* هر ماه صحنهٔ خودش را دارد، نه فقط فصلش */
+  if(jm===1){ /* فروردین — شکوفه‌های بهاری */
+    for(i=0;i<12;i++){x=40+(i*61)%700;y=16+(i*23)%60;r=4+(i%3)*2;
+      extra+='<g><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#f6a8c1" opacity=".9"/><circle cx="'+(x+7)+'" cy="'+(y+4)+'" r="'+(r*0.6)+'" fill="#fff" opacity=".7"/></g>'}
+    extra+='<path d="M0 150 Q 200 120 400 145 T 760 140" stroke="#4e9e5f" stroke-width="3" fill="none" opacity=".6"/>'}
+  else if(jm===2){ /* اردیبهشت — گل‌های لاله */
+    for(i=0;i<8;i++){x=60+i*88;y=110-(i%2)*18;
+      extra+='<g><path d="M'+x+' '+(y+22)+' L'+(x+6)+' '+y+' L'+(x+12)+' '+(y+22)+' Z" fill="#3f9155"/><circle cx="'+(x+6)+'" cy="'+(y-4)+'" r="9" fill="'+(i%2?"#ef7aa0":"#e84a6f")+'"/></g>'}
+    for(i=0;i<10;i++){x=(i*73)%760+10;y=14+(i*31)%50;
+      extra+='<circle cx="'+x+'" cy="'+y+'" r="3" fill="#fff" opacity=".8"/>'}}
+  else if(jm===3){ /* خرداد — خورشید و گندم */
+    extra='<circle cx="640" cy="44" r="32" fill="#ffd94d"/><circle cx="640" cy="44" r="46" fill="#ffd94d" opacity=".3"/>';
+    for(i=0;i<6;i++){x=90+i*40;
+      extra+='<g stroke="#d9a441" stroke-width="3"><line x1="'+x+'" y1="150" x2="'+x+'" y2="118"/><line x1="'+x+'" y1="128" x2="'+(x-8)+'" y2="120"/><line x1="'+x+'" y1="128" x2="'+(x+8)+'" y2="120"/></g>'}}
+  else if(jm===4){ /* تیر — خورشید تابستان و هندوانه */
+    extra='<circle cx="640" cy="44" r="34" fill="#ffcf3d"/><circle cx="640" cy="44" r="50" fill="#ffcf3d" opacity=".3"/>';
+    extra+='<g><path d="M120 150 A34 34 0 0 1 188 150 Z" fill="#2f9e5f"/><path d="M128 150 A26 26 0 0 1 180 150 Z" fill="#ff5a5a"/><circle cx="140" cy="140" r="2" fill="#222"/><circle cx="160" cy="136" r="2" fill="#222"/><circle cx="172" cy="143" r="2" fill="#222"/></g>'}
+  else if(jm===5){ /* مرداد — دریا و موج */
+    extra='<circle cx="640" cy="40" r="30" fill="#fff3b0"/>';
+    extra+='<path d="M0 120 Q 60 105 120 120 T 240 120 T 360 120 T 480 120 T 600 120 T 760 120" stroke="#2f9bc4" stroke-width="5" fill="none" opacity=".8"/>'
+      +'<path d="M0 142 Q 60 128 120 142 T 240 142 T 360 142 T 480 142 T 600 142 T 760 142" stroke="#7ec8e3" stroke-width="5" fill="none" opacity=".8"/>'}
+  else if(jm===6){ /* شهریور — خوشهٔ انگور و برداشت */
+    for(i=0;i<3;i++){x=120+i*90;
+      extra+='<g><circle cx="'+x+'" cy="96" r="9" fill="#7a4a9e"/><circle cx="'+(x-10)+'" cy="110" r="9" fill="#8b5bb5"/><circle cx="'+(x+10)+'" cy="110" r="9" fill="#6b3d8f"/><circle cx="'+x+'" cy="124" r="9" fill="#7a4a9e"/><path d="M'+x+' 86 Q '+(x+14)+' 70 '+(x+26)+' 74" stroke="#55883f" stroke-width="3" fill="none"/></g>'}
+    extra+='<circle cx="640" cy="42" r="26" fill="#ffd94d" opacity=".9"/>'}
+  else if(jm===7){ /* مهر — برگ‌های طلایی پاییز */
+    for(i=0;i<18;i++){x=(i*43)%760+8;y=12+(i*29)%95;
+      extra+='<ellipse cx="'+x+'" cy="'+y+'" rx="7" ry="4" fill="'+(i%3?"#d95d39":"#e8a15c")+'" opacity=".9" transform="rotate('+(i*41%80-40)+' '+x+' '+y+')"/>'}
+    extra+='<path d="M0 150 Q 200 128 400 148 T 760 142" stroke="#8a4f2c" stroke-width="3" fill="none" opacity=".5"/>'}
+  else if(jm===8){ /* آبان — باران و ابر */
+    extra+='<g fill="#fff" opacity=".9"><ellipse cx="180" cy="44" rx="52" ry="22"/><ellipse cx="230" cy="36" rx="44" ry="20"/><ellipse cx="560" cy="36" rx="56" ry="22"/><ellipse cx="610" cy="28" rx="40" ry="18"/></g>';
+    for(i=0;i<14;i++){x=60+(i*52)%640;y=70+(i*17)%50;
+      extra+='<line x1="'+x+'" y1="'+y+'" x2="'+(x-5)+'" y2="'+(y+12)+'" stroke="#7ec8e3" stroke-width="3" stroke-linecap="round"/>'}}
+  else if(jm===9){ /* آذر — شب یلدا: آسمان شب، ماه و انار */
+    sky0="#3b2d5c"; sky1="#6e5a7e";
+    extra='<circle cx="620" cy="46" r="30" fill="#ffe9a8"/><circle cx="608" cy="38" r="26" fill="#3b2d5c" opacity=".55"/>';
+    for(i=0;i<26;i++){x=(i*67)%720+20;y=10+(i*29)%80;r=1.4+(i%3);
+      extra+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#fff" opacity=".95"/>'}
+    extra+='<g><circle cx="130" cy="128" r="20" fill="#c0392b"/><circle cx="130" cy="128" r="20" fill="none" stroke="#8e2418" stroke-width="2"/><path d="M130 108 L136 98 L124 100 Z" fill="#2f9e5f"/></g>'}
+  else if(jm===10){ /* دی — برف، کاج و آدم‌برفی */
+    for(i=0;i<10;i++){x=70+i*68;y=118-(i%2)*10;
+      extra+='<g><path d="M'+x+' '+y+' L'+(x+14)+' '+(y-26)+' L'+(x+28)+' '+y+' Z" fill="#3f9155"/><path d="M'+(x+5)+' '+(y-14)+' L'+(x+14)+' '+(y-34)+' L'+(x+23)+' '+(y-14)+' Z" fill="#4e9e5f"/></g>'}
+    extra+='<g><circle cx="640" cy="128" r="16" fill="#fff"/><circle cx="640" cy="102" r="12" fill="#fff"/><circle cx="636" cy="100" r="2" fill="#222"/><circle cx="644" cy="100" r="2" fill="#222"/><path d="M640 112 L640 128" stroke="#e07a3f" stroke-width="3"/></g>';
+    for(i=0;i<20;i++){x=(i*41)%770+4;y=8+(i*23)%90;r=1.6+(i%3);
+      extra+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#fff" opacity=".9"/>'}}
+  else if(jm===11){ /* بهمن — دانه‌های برف بزرگ و شب زمستانی */
+    sky0="#5a6e8c"; sky1="#c9d9ea";
+    for(i=0;i<12;i++){x=50+(i*63)%680;y=16+(i*37)%90;
+      extra+='<g stroke="#fff" stroke-width="2" opacity=".95"><line x1="'+(x-7)+'" y1="'+y+'" x2="'+(x+7)+'" y2="'+y+'"/><line x1="'+x+'" y1="'+(y-7)+'" x2="'+x+'" y2="'+(y+7)+'"/><line x1="'+(x-5)+'" y1="'+(y-5)+'" x2="'+(x+5)+'" y2="'+(y+5)+'"/><line x1="'+(x+5)+'" y1="'+(y-5)+'" x2="'+(x-5)+'" y2="'+(y+5)+'"/></g>'}
+    extra+='<path d="M0 150 Q 200 128 400 148 T 760 142" stroke="#fff" stroke-width="4" fill="none" opacity=".7"/>'}
+  else{ /* اسفند — جوانه‌های بهار و ماهی هفت‌سین */
+    extra='<circle cx="640" cy="44" r="28" fill="#ffd94d"/>';
+    for(i=0;i<8;i++){x=80+i*80;
+      extra+='<g><path d="M'+x+' 152 Q '+x+' 126 '+(x+10)+' 112" stroke="#4e9e5f" stroke-width="3" fill="none"/><ellipse cx="'+(x+12)+'" cy="112" rx="9" ry="4" fill="#7cc47f" transform="rotate(-30 '+(x+12)+' 112)"/></g>'}
+    extra+='<g><ellipse cx="330" cy="140" rx="16" ry="9" fill="#ef7aa0"/><circle cx="346" cy="140" r="3" fill="#222"/><path d="M314 140 L304 132 L304 148 Z" fill="#ef7aa0"/></g>'}
   return '<svg class="scene" viewBox="0 0 760 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
-   +'<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+t[0]+'"/><stop offset="1" stop-color="'+t[1]+'"/></linearGradient></defs>'
+   +'<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+sky0+'"/><stop offset="1" stop-color="'+sky1+'"/></linearGradient></defs>'
    +'<rect width="760" height="190" fill="url(#sky)"/>'
-   +'<circle cx="110" cy="42" r="24" fill="#fff" opacity=".85"/>'
    +extra
    +'<path d="M0 128 Q 160 84 340 118 T 760 104 V190 H0 Z" fill="'+t[2]+'"/>'
    +'<path d="M0 156 Q 200 118 420 146 T 760 138 V190 H0 Z" fill="'+t[3]+'"/>'
@@ -561,8 +610,8 @@ function applyDark(){
   if(dm==="dark"){root.classList.add("force-dark"); root.style.removeProperty("--bg");}
   else{
     if(dm==="light") root.classList.add("force-light");
-    /* پس‌زمینهٔ صفحه با ماه/فصل عوض می‌شود، نه مشکی — رنگ روشنِ آسمان همان ماه (یا فصل انتخاب‌شده) */
-    try{var _bm=themeSeason===null?view.jm-1:themeSeason*3; root.style.setProperty("--bg", THEMES[_bm][1]);}catch(e){}
+    /* پس‌زمینهٔ صفحه با ماه/فصل عوض می‌شود، نه مشکی — رنگ فصلیِ مشخص همان ماه (یا فصل انتخاب‌شده) */
+    try{var _bm=themeSeason===null?view.jm-1:themeSeason*3; root.style.setProperty("--bg", PAGE_BG[_bm]);}catch(e){}
   }
 }
 function markTheme(){
