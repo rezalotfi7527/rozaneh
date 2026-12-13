@@ -19,9 +19,7 @@
   --accent:#0e7c66; --red:#d33a2c; --green:#12805c; --chip:#eef2f5;
   --shadow:0 10px 30px rgba(20,35,55,.08);
 }
-@media (prefers-color-scheme:dark){
-  :root{--bg:#0e1319;--card:#171f29;--ink:#eef3f8;--muted:#9aa7b5;--line:#26313f;--chip:#1f2a37;--shadow:0 10px 30px rgba(0,0,0,.35)}
-}
+/* تیره خودکار سیستم خاموش است — پس‌زمینه با فصل/ماه عوض می‌شود و تیره فقط با دکمهٔ «تیره» در بخش تم‌ها فعال می‌شود */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,system-ui,sans-serif;
@@ -163,6 +161,19 @@ html.force-light{--bg:#f4f6f8;--card:#ffffff;--ink:#17202b;--muted:#6b7684;--lin
       <button class="todaybtn" id="goToday">امروز</button>
     </div>
 
+    <div class="cal">
+      <div class="dow"><div>شنبه</div><div>یکشنبه</div><div>دوشنبه</div><div>سه‌شنبه</div><div>چهارشنبه</div><div>پنجشنبه</div><div>جمعه</div></div>
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <div class="card detail" id="detail"></div>
+
+    <div class="card quote">
+      <div class="mark">❝</div>
+      <p id="quoteText"></p>
+      <div class="who" id="quoteWho"></div>
+    </div>
+
     <div class="card goto">
       <div class="t">رفتن به تاریخ</div>
       <div class="goto-row">
@@ -186,20 +197,7 @@ html.force-light{--bg:#f4f6f8;--card:#ffffff;--ink:#17202b;--muted:#6b7684;--lin
         <button data-theme="dark">تیره</button>
         <button data-theme="light">روشن</button>
       </div>
-      <div class="goto-hint">تم خودکار، رنگ و پس‌زمینه را با فصل همان ماه عوض می‌کند. تم تیره و روشن هم فقط رنگ صفحه را عوض می‌کند.</div>
-    </div>
-
-    <div class="cal">
-      <div class="dow"><div>شنبه</div><div>یکشنبه</div><div>دوشنبه</div><div>سه‌شنبه</div><div>چهارشنبه</div><div>پنجشنبه</div><div>جمعه</div></div>
-      <div class="grid" id="grid"></div>
-    </div>
-
-    <div class="card detail" id="detail"></div>
-
-    <div class="card quote">
-      <div class="mark">❝</div>
-      <p id="quoteText"></p>
-      <div class="who" id="quoteWho"></div>
+      <div class="goto-hint">تم خودکار، رنگ و پس‌زمینهٔ صفحه را با فصل همان ماه عوض می‌کند. تیره فقط وقتی فعال می‌شود که خودت «تیره» را بزنی.</div>
     </div>
   </section>
 
@@ -560,8 +558,12 @@ function applyDark(){
   var dm="auto"; try{dm=localStorage.getItem("rozaneh-dark")||"auto";}catch(e){}
   var root=document.documentElement;
   root.classList.remove("force-dark","force-light");
-  if(dm==="dark") root.classList.add("force-dark");
-  if(dm==="light") root.classList.add("force-light");
+  if(dm==="dark"){root.classList.add("force-dark"); root.style.removeProperty("--bg");}
+  else{
+    if(dm==="light") root.classList.add("force-light");
+    /* پس‌زمینهٔ صفحه با ماه/فصل عوض می‌شود، نه مشکی — رنگ روشنِ آسمان همان ماه (یا فصل انتخاب‌شده) */
+    try{var _bm=themeSeason===null?view.jm-1:themeSeason*3; root.style.setProperty("--bg", THEMES[_bm][1]);}catch(e){}
+  }
 }
 function markTheme(){
   var cur="auto"; try{cur=localStorage.getItem("rozaneh-theme")||"auto";}catch(e){}
@@ -588,7 +590,7 @@ function markTheme(){
   applyDark(); markTheme();
 })();
 var _origRenderCal=renderCal;
-renderCal=function(){_origRenderCal(); syncGo();};
+renderCal=function(){_origRenderCal(); syncGo(); applyDark();};
 fillGo();
 
 /* ---------- prices ---------- */
