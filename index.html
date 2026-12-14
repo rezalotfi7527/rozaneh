@@ -73,6 +73,9 @@ button{font-family:inherit;cursor:pointer;min-height:40px}
 .ev div{display:flex;gap:8px;align-items:flex-start;font-size:15px}
 .ev .tag{flex:none;font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;background:var(--chip);color:var(--muted);margin-top:2px}
 .ev .tag.h{background:#fdecea;color:var(--red)}
+.ev .tag.q{background:#e6f4f1;color:#0e7c66}
+.ev .tag.w{background:#e8effc;color:#2f5fb3}
+.detail .hijri{color:var(--muted);font-size:14px;margin-top:2px}
 @media (prefers-color-scheme:dark){.ev .tag.h{background:#3a1f1c}}
 .noev{color:var(--muted);font-size:15px;margin-top:10px}
 .quote{text-align:center;padding:22px 20px}
@@ -315,6 +318,59 @@ var EVENT_INFO={
 "11/22":"سالروز پیروزی انقلاب اسلامی در ۲۲ بهمن ۱۳۵۷.",
 "3/14":"سالروز رحلت امام خمینی (ره) در ۱۴ خرداد ۱۳۶۸."
 };
+/* ---------- تقویم قمری (الگوریتم کویتی/جدولی؛ ممکن است ۱ روز با اعلام رسمی فرق کند) ---------- */
+var HMONTH=["محرم","صفر","ربیع‌الاول","ربیع‌الثانی","جمادی‌الاول","جمادی‌الثانی","رجب","شعبان","رمضان","شوال","ذی‌القعده","ذی‌الحجه"];
+var HEVENTS={
+"1/1":["آغاز سال هجری قمری"],
+"1/9":["تاسوعای حسینی"],
+"1/10":["عاشورای حسینی"],
+"2/20":["اربعین حسینی"],
+"2/28":["رحلت پیامبر اکرم (ص) — شهادت امام حسن مجتبی (ع)"],
+"3/17":["میلاد پیامبر اکرم (ص) — میلاد امام جعفر صادق (ع)"],
+"7/13":["میلاد امام علی (ع) — روز پدر"],
+"8/15":["میلاد حضرت مهدی (عج) — نیمهٔ شعبان"],
+"9/1":["آغاز ماه مبارک رمضان"],
+"9/19":["ضربت خوردن امام علی (ع) — شب قدر"],
+"9/21":["شهادت امام علی (ع) — شب قدر"],
+"9/23":["شب قدر"],
+"10/1":["عید سعید فطر"],
+"12/10":["عید سعید قربان"],
+"12/18":["عید سعید غدیر خم"]
+};
+var GEVENTS={
+"3/8":["روز جهانی زن"],
+"4/7":["روز جهانی بهداشت"],
+"4/22":["روز جهانی زمین"],
+"4/23":["روز جهانی کتاب"],
+"5/1":["روز جهانی کارگر"],
+"5/15":["روز جهانی خانواده"],
+"5/18":["روز جهانی موزه"],
+"6/5":["روز جهانی محیط زیست"],
+"6/21":["روز جهانی موسیقی"],
+"8/12":["روز جهانی جوانان"],
+"9/8":["روز جهانی سوادآموزی"],
+"9/21":["روز جهانی صلح"],
+"10/5":["روز جهانی معلم"],
+"11/20":["روز جهانی کودک"],
+"12/10":["روز جهانی حقوق بشر"]
+};
+function toHijri(gy,gm,gd){
+  var a=Math.trunc((gm-14)/12);
+  var jd=Math.floor((1461*(gy+4800+a))/4)
+    +Math.floor((367*(gm-2-12*a))/12)
+    -Math.floor((3*Math.floor((gy+4900+a)/100))/4)
+    +gd-32075;
+  var l=jd-1948440+10632;
+  var n=Math.floor((l-1)/10631);
+  l=l-10631*n+354;
+  var j=Math.floor((10985-l)/5316)*Math.floor((50*l)/17719)+Math.floor(l/5670)*Math.floor((43*l)/15238);
+  l=l-Math.floor((30-j)/15)*Math.floor((17719*j)/50)-Math.floor(j/16)*Math.floor((15238*j)/43)+29;
+  var hm=Math.floor((24*l)/709);
+  var hd=l-Math.floor((709*hm)/24);
+  var hy=30*n+j-30;
+  return {hy:hy,hm:hm,hd:hd};
+}
+function dayHasEvent(jy,jm,jd){var g=toGreg(jy,jm,jd),h=toHijri(g.gy,g.gm,g.gd);return !!(EVENTS[jm+"/"+jd]||HEVENTS[h.hm+"/"+h.hd]||GEVENTS[g.gm+"/"+g.gd]);}
 var QUOTES=[
 ["بنی‌آدم اعضای یک پیکرند\nکه در آفرینش ز یک گوهرند","سعدی"],
 ["چو عضوی به درد آورد روزگار\nدگر عضوها را نماند قرار","سعدی"],
@@ -529,7 +585,7 @@ function renderCal(){
       +((jy===todayJ.jy&&jm===todayJ.jm&&d===todayJ.jd)?" today":"")
       +((jy===sel.jy&&jm===sel.jm&&d===sel.jd)?" sel":"");
     html+='<button class="'+cls+'" data-d="'+d+'"><span class="jd">'+fa(d)+'</span><span class="gd">'+g.gd+'</span>'
-      +(EVENTS[key]?'<span class="dot"></span>':'<span class="dot" style="visibility:hidden"></span>')+'</button>';
+      +(dayHasEvent(jy,jm,d)?'<span class="dot"></span>':'<span class="dot" style="visibility:hidden"></span>')+'</button>';
   }
   $("grid").innerHTML=html;
   var cells=$("grid").querySelectorAll("[data-d]");
@@ -542,13 +598,21 @@ function renderDetail(){
   var g=toGreg(sel.jy,sel.jm,sel.jd);
   var wd=new Date(g.gy,g.gm-1,g.gd).getDay();
   var key=sel.jm+"/"+sel.jd,evs=EVENTS[key]||[],isHol=!!HOLIDAYS[key];
+  var h=toHijri(g.gy,g.gm,g.gd);
   var html='<div class="big">'+WEEK[(wd+1)%7]+" "+fa(sel.jd)+" "+MONTHS[sel.jm-1]+" "+fa(sel.jy)+'</div>'
-    +'<div class="greg"><b>'+GWEEK[wd]+", "+g.gd+" "+GMONTH[g.gm-1]+" "+g.gy+'</b></div>';
-  if(evs.length){
-    html+='<div class="ev">'+evs.map(function(e){
-      return '<div><span class="tag'+(isHol?" h":"")+'">'+(isHol?"تعطیل":"رویداد")+'</span><span>'+e+'</span></div>';
+    +'<div class="greg"><b>'+GWEEK[wd]+", "+g.gd+" "+GMONTH[g.gm-1]+" "+g.gy+'</b></div>'
+    +'<div class="hijri">'+fa(h.hd)+" "+HMONTH[h.hm-1]+" "+fa(h.hy)+" قمری"+'</div>';
+  var all=[];
+  evs.forEach(function(e){all.push({t:e,tag:isHol?"تعطیل":"رویداد",cls:isHol?"h":""});});
+  var hevs=HEVENTS[h.hm+"/"+h.hd]||[];
+  hevs.forEach(function(e){all.push({t:e,tag:"قمری",cls:"q"});});
+  (GEVENTS[g.gm+"/"+g.gd]||[]).forEach(function(e){all.push({t:e,tag:"جهانی",cls:"w"});});
+  if(all.length){
+    html+='<div class="ev">'+all.map(function(e){
+      return '<div><span class="tag'+(e.cls?" "+e.cls:"")+'">'+e.tag+'</span><span>'+e.t+'</span></div>';
     }).join("")+'</div>';
     if(EVENT_INFO[key]) html+='<div class="evsum">'+EVENT_INFO[key]+'</div>';
+    if(hevs.length) html+='<div class="evsum">تاریخ قمری محاسبه‌ای است و ممکن است یک روز با اعلام رسمی فرق کند.</div>';
   }else if(wd===5){
     html+='<div class="ev"><div><span class="tag h">تعطیل</span><span>جمعه</span></div></div>';
   }else{
