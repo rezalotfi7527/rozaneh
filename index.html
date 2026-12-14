@@ -423,7 +423,29 @@ var QUOTES=[
 ["نصیحتی کنمت یاد گیر و در عمل آر\nکه این حدیث ز پیر طریقتم یاد است","حافظ"],
 ["غم جهان مخور و پند من مبر از یاد\nکه این لطیفهٔ عشقم ز رهروی یاد است","حافظ"],
 ["رضا به داده بده وز جبین گره بگشا\nکه بر من و تو در اختیار نگشاده‌ست","حافظ"],
-["مجال عیش فراهم نمی‌شود حافظ\nتو را که خاطر شادی و حال خوش باشد","حافظ"]];
+["مجال عیش فراهم نمی‌شود حافظ\nتو را که خاطر شادی و حال خوش باشد","حافظ"]["بهترین زمان برای کاشتن درخت، بیست سال پیش بود؛\nدومین زمان، امروز است.","ضرب‌المثل"],
+["آغاز هر کار، مهم‌ترین بخش آن است.","افلاطون"],
+["نخستین و بزرگ‌ترین پیروزی،\nپیروزی بر خویشتن است.","افلاطون"],
+["دو کس رنج بیهوده بردند و سعی بی‌فایده کردند:\nیکی آن که اندوخت و نخورد، و دیگر آن که آموخت و نکرد.","سعدی"],
+["قدر عافیت کسی داند\nکه به مصیبتی گرفتار آید.","سعدی"],
+["هر که با بدان نشیند،\nاگر طبیعت ایشان در او اثر نکند، به طریقت ایشان متهم گردد.","سعدی"],
+["صبر، کلید گشایش است.","ضرب‌المثل"],
+["دانستن کافی نیست، باید به کار بست؛\nخواستن کافی نیست، باید انجام داد.","گوته"],
+["اگر می‌خواهی یک سال خوشحال باشی، برنج بکار؛\nاگر ده سال، درخت بکار؛ اگر یک عمر، انسان تربیت کن.","ضرب‌المثل چینی"],
+["سکوت، گاهی بهترین پاسخ است.","سخن بزرگان"],
+["کتاب، بهترین دوست انسان است.","سخن بزرگان"],
+["عشق، تنها چیزی است که با تقسیم کردن، بیشتر می‌شود.","سخن بزرگان"],
+["آدمی به گفتار شناخته می‌شود، نه به ظاهر.","سخن بزرگان"],
+["بهترین دوست، کسی است که عیب تو را به تو بگوید،\nنه آن که مدح تو کند.","سخن بزرگان"],
+["پیروزی، از آنِ کسانی است که\nیک بار بیشتر از زمین خوردنشان برخاسته‌اند.","سخن بزرگان"],
+["خوشبختی، داشتن چیزی نیست که دوست داری؛\nدوست داشتن چیزی است که داری.","سخن بزرگان"],
+["علم، چراغی است که راه را روشن می‌کند.","سخن بزرگان"],
+["هر چیزی که می‌دانی به کار ببر،\nو آنچه نمی‌دانی بپرس.","ابن‌سینا"],
+["کسی که صبر دارد، همه چیز دارد.","سخن بزرگان"],
+["زندگی، ده درصد آن چیزی است که برایت اتفاق می‌افتد\nو نود درصد آن است که چگونه به آن واکنش نشان می‌دهی.","سخن بزرگان"],
+["این قافلهٔ عمر عجب می‌گذرد\nدریاب دمی که با طرب می‌گذرد\nساقی غم فردای حریفان چه خوری\nپیش آر پیاله را که شب می‌گذرد","خیام"],
+["ای برادر تو همه اندیشه‌ای\nمابقی تو استخوان و ریشه‌ای\nگر بود اندیشه‌ات گل، گلشنی\nور بود خاری، تو هیمهٔ گلخنی","مولوی"],
+];
 
 /* prices snapshot — 23 Azar 1405 / 14 Dec 2026 (nabz, fresh 09:56 Tehran) */
 var INGOT='<svg viewBox="0 0 48 32" width="30" height="22"><defs><linearGradient id="gld" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".55" stop-color="#f2c230"/><stop offset="1" stop-color="#c9930a"/></linearGradient></defs><polygon points="10,28 16,6 32,6 38,28" fill="url(#gld)" stroke="#a67c00" stroke-width="1"/><polygon points="16,6 32,6 35,12 13,12" fill="#ffedb0" opacity=".85"/></svg>';
@@ -555,14 +577,14 @@ function fillGo(){
   var d=$("goDay"),m=$("goMonth"),y=$("goYear"),i;
   if(!d||!m||!y) return;
   m.innerHTML=MONTHS.map(function(n,idx){return '<option value="'+(idx+1)+'">'+n+'</option>'}).join("");
-  var yh=""; for(i=1395;i<=1410;i++) yh+='<option value="'+i+'">'+fa(i)+'</option>';
+  var yh=""; for(i=1300;i<=1500;i++) yh+='<option value="'+i+'">'+fa(i)+'</option>';
   y.innerHTML=yh;
   m.value=String(view.jm); y.value=String(view.jy);
   var len=monthLen(view.jy,view.jm), dh="";
   for(i=1;i<=len;i++) dh+='<option value="'+i+'">'+fa(i)+'</option>';
   d.innerHTML=dh; d.value=String(Math.min(sel.jd,len));
 }
-function syncGo(){ var d=$("goDay"),m=$("goMonth"),y=$("goYear"); if(!d||!m||!y) return; m.value=String(view.jm); y.value=String(view.jy); var len=monthLen(view.jy,view.jm), cur=+d.value||sel.jd, dh=""; for(var i=1;i<=len;i++) dh+='<option value="'+i+'">'+fa(i)+'</option>'; d.innerHTML=dh; d.value=String(Math.min(cur,len)); }
+function syncGo(){ var d=$("goDay"),m=$("goMonth"),y=$("goYear"); if(!d||!m||!y) return; var jy=+y.value||view.jy, jm=+m.value||view.jm; var len=monthLen(jy,jm), cur=+d.value||sel.jd, dh=""; for(var i=1;i<=len;i++) dh+='<option value="'+i+'">'+fa(i)+'</option>'; d.innerHTML=dh; d.value=String(Math.min(cur,len)); }
 if($("goMonth")) $("goMonth").addEventListener("change",syncGo);
 if($("goYear")) $("goYear").addEventListener("change",syncGo);
 if($("goBtn")) $("goBtn").addEventListener("click",function(){
