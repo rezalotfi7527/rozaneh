@@ -209,6 +209,7 @@ html.force-light{--bg:#f4f6f8;--card:#ffffff;--ink:#17202b;--muted:#6b7684;--lin
         <div class="asof" id="asof">در حال به‌روزرسانی قیمت‌ها…</div>
       </div>
       <div class="tools">
+        <button id="refreshBtn" aria-label="Refresh prices">↻ Refresh</button>
         <button id="viewBtn" aria-label="Grid or list">List</button>
         <button id="addBtn" class="add">+ Add</button>
       </div>
@@ -419,24 +420,24 @@ var QUOTES=[
 ["رضا به داده بده وز جبین گره بگشا\nکه بر من و تو در اختیار نگشاده‌ست","حافظ"],
 ["مجال عیش فراهم نمی‌شود حافظ\nتو را که خاطر شادی و حال خوش باشد","حافظ"]];
 
-/* prices snapshot — 22 Azar 1405 / 13 Dec 2026 (iran-market TGJU + nabz) */
+/* prices snapshot — 23 Azar 1405 / 14 Dec 2026 (nabz, fresh 09:56 Tehran) */
 var ASSETS=[
- {id:"usd",name:"US Dollar",code:"USD",sym:"$",color:"#1a7f4b",price:289150,ch:0.49,unit:"Toman",core:1},
- {id:"eur",name:"Euro",code:"EUR",sym:"€",color:"#2456a6",price:315630,ch:0.75,unit:"Toman",core:1},
- {id:"gbp",name:"British Pound",code:"GBP",sym:"£",color:"#5b3a8e",price:377570,ch:0.75,unit:"Toman",core:1},
- {id:"aed",name:"UAE Dirham",code:"AED",sym:"د.إ",color:"#0e7c66",price:79310,ch:0.01,unit:"Toman",core:1},
- {id:"gold18",name:"Gold 18K (gram)",code:"GOLD",sym:"Au",color:"#c9930a",price:25781900,ch:0.71,unit:"Toman",core:1},
- {id:"emami",name:"Emami Coin",code:"COIN",sym:"◉",color:"#b8860b",price:258980000,ch:0.7,unit:"Toman",core:1},
- {id:"ounce",name:"Gold Ounce",code:"XAU",sym:"oz",color:"#8a6d1f",price:3800.28,ch:0.49,unit:"USD",core:1},
- {id:"try",name:"Turkish Lira",code:"TRY",sym:"₺",color:"#c0392b",price:5790,ch:-0.17,unit:"Toman"},
- {id:"cny",name:"Chinese Yuan",code:"CNY",sym:"¥",color:"#b03a2e",price:43700,ch:0.05,unit:"Toman"},
- {id:"cad",name:"Canadian Dollar",code:"CAD",sym:"C$",color:"#a93226",price:202500,ch:0.15,unit:"Toman"},
- {id:"aud",name:"Australian Dollar",code:"AUD",sym:"A$",color:"#1f618d",price:190100,ch:0.10,unit:"Toman"},
- {id:"chf",name:"Swiss Franc",code:"CHF",sym:"Fr",color:"#922b21",price:337600,ch:0.23,unit:"Toman"},
- {id:"rub",name:"Russian Ruble",code:"RUB",sym:"₽",color:"#2e5a88",price:3520,ch:0,unit:"Toman"},
- {id:"half",name:"Half Coin",code:"COIN",sym:"◉",color:"#b8860b",price:136000000,ch:0,unit:"Toman"},
- {id:"quarter",name:"Quarter Coin",code:"COIN",sym:"◉",color:"#b8860b",price:72600000,ch:0,unit:"Toman"},
- {id:"mesghal",name:"Gold Mesghal",code:"GOLD",sym:"Au",color:"#c9930a",price:111150000,ch:0,unit:"Toman"}
+ {id:"usd",name:"US Dollar",code:"USD",sym:"$",color:"#1a7f4b",price:292655,ch:0,unit:"Toman",core:1},
+ {id:"eur",name:"Euro",code:"EUR",sym:"€",color:"#2456a6",price:315500,ch:0,unit:"Toman",core:1},
+ {id:"gbp",name:"British Pound",code:"GBP",sym:"£",color:"#5b3a8e",price:374100,ch:0,unit:"Toman",core:1},
+ {id:"aed",name:"UAE Dirham",code:"AED",sym:"د.إ",color:"#0e7c66",price:79690,ch:0,unit:"Toman",core:1},
+ {id:"gold18",name:"Gold 18K (gram)",code:"GOLD",sym:"Au",color:"#c9930a",price:25232010,ch:0,unit:"Toman",core:1},
+ {id:"emami",name:"Emami Coin",code:"COIN",sym:"◉",color:"#b8860b",price:252000000,ch:0,unit:"Toman",core:1},
+ {id:"ounce",name:"Gold Ounce",code:"XAU",sym:"oz",color:"#8a6d1f",price:3794.85,ch:0,unit:"USD",core:1},
+ {id:"try",name:"Turkish Lira",code:"TRY",sym:"₺",color:"#c0392b",price:5800,ch:0,unit:"Toman"},
+ {id:"cny",name:"Chinese Yuan",code:"CNY",sym:"¥",color:"#b03a2e",price:43900,ch:0,unit:"Toman"},
+ {id:"cad",name:"Canadian Dollar",code:"CAD",sym:"C$",color:"#a93226",price:203400,ch:0,unit:"Toman"},
+ {id:"aud",name:"Australian Dollar",code:"AUD",sym:"A$",color:"#1f618d",price:190600,ch:0,unit:"Toman"},
+ {id:"chf",name:"Swiss Franc",code:"CHF",sym:"Fr",color:"#922b21",price:338900,ch:0,unit:"Toman"},
+ {id:"rub",name:"Russian Ruble",code:"RUB",sym:"₽",color:"#2e5a88",price:3525,ch:0,unit:"Toman"},
+ {id:"half",name:"Half Coin",code:"COIN",sym:"◉",color:"#b8860b",price:135000000,ch:0,unit:"Toman"},
+ {id:"quarter",name:"Quarter Coin",code:"COIN",sym:"◉",color:"#b8860b",price:70900000,ch:0,unit:"Toman"},
+ {id:"mesghal",name:"Gold Mesghal",code:"GOLD",sym:"Au",color:"#c9930a",price:108750000,ch:0,unit:"Toman"}
 ];
 
 /* ---------- helpers ---------- */
@@ -699,11 +700,11 @@ function setTab(price){
 $("tabCal").addEventListener("click",function(){setTab(false)});
 $("tabPrice").addEventListener("click",function(){setTab(true)});
 
-/* ---------- live prices: iran-market first (fresh, every ~30 min) for the 5 core assets,
+/* ---------- live prices: whichever source is fresher wins for the 5 core assets,
    nabz fills the rest; if one source fails the other still updates; fallback snapshot ---------- */
 var LIVE_MAP={usd:"usd",eur:"eur",gbp:"gbp",aed:"aed",gold18:"gold_18k",emami:"coin_emami",ounce:"gold_ounce",try:"try",cny:"cny",cad:"cad",aud:"aud",chf:"chf",rub:"rub",half:"coin_half",quarter:"coin_quarter",mesghal:"gold_mesghal"};
 var LIVE_MAP2={usd:"USD_IRR_FREE",eur:"EUR_IRR_FREE",gbp:"GBP_IRR_FREE",gold18:"GOLD_18K_IRR",emami:"COIN_EMAMI_IRR"};
-function applyLive(data, label, chMap){
+function applyLive(data, label, chMap, srcLabel){
   var updated=0;
   ASSETS.forEach(function(a){
     var k=LIVE_MAP[a.id], v=data && data[k];
@@ -714,7 +715,7 @@ function applyLive(data, label, chMap){
   var asof=$("asof");
   if(asof) asof.textContent="Prices in Toman · "+label;
   var src=$("priceSrc");
-  if(src) src.textContent="منبع قیمت‌ها: ایران مارکت (TGJU) + نبض بازار — به‌روز شده: "+label;
+  if(src) src.textContent="منبع قیمت‌ها: "+(srcLabel||"ایران مارکت (TGJU) + نبض بازار")+" — به‌روز شده: "+label;
   renderPrices(); renderAdd();
   return true;
 }
@@ -726,7 +727,14 @@ function refreshPrices(){
     .then(function(r){if(!r.ok) throw new Error("iran-market "+r.status); return r.json();})
     .catch(function(){return null;});
   Promise.all([nabzP,imP]).then(function(res){
-    var nabz=res[0], im=res[1], merged={}, chMap={}, label="", ok=false;
+    var nabz=res[0], im=res[1], merged={}, chMap={}, label="", ok=false, srcLabel="نبض بازار";
+    /* هر منبعی تازه‌تر باشد، همان برنده است — نه همیشه ایران‌مارکت.
+       مشکل دیروز همین بود: ایران‌مارکت (TGJU) از دیشب ۱۹:۵۹ به‌روز نشده بود،
+       ولی نبض بازار امروز ۰۹:۵۶ تازه بود، و با این حال قیمت‌های قدیمی TGJU جایگزین می‌شدند. */
+    var nabzTime=null, imTime=null;
+    if(nabz && nabz.updated_at){ nabzTime=Date.parse(String(nabz.updated_at).replace(" ","T")+"+03:30"); }
+    if(im && im.data && im.data[0] && im.data[0].timestamp){ imTime=Date.parse(im.data[0].timestamp); }
+    var imWins = !!(imTime && (!nabzTime || imTime > nabzTime));
     if(nabz){
       Object.keys(nabz).forEach(function(k){if(typeof nabz[k]==="number") merged[k]=nabz[k];});
       label=(nabz.date_shamsi_full||nabz.date_shamsi||"")+(nabz.time?" · ساعت "+nabz.time+" تهران":"");
@@ -736,26 +744,34 @@ function refreshPrices(){
       im.data.forEach(function(x){
         var id=null;
         Object.keys(LIVE_MAP2).forEach(function(k){if(LIVE_MAP2[k]===x.symbol) id=k;});
-        if(id && typeof x.price==="number" && x.price>0){
+        if(id && typeof x.price==="number" && x.price>0 && imWins){
           merged[LIVE_MAP[id]]=x.price;
           if(typeof x.change_pct==="number") chMap[id]=x.change_pct;
         }
       });
-      if(first && first.timestamp_jalali){
+      if(imWins && first && first.timestamp_jalali){
         var parts=first.timestamp_jalali.split(" ");
         var hm=parts[1]?parts[1].slice(0,5):"";
-        label=(nabz&&nabz.date_shamsi_full?nabz.date_shamsi_full:"۲۲ آذر ۱۴۰۵")+(hm?" · ساعت "+hm+" تهران":"");
+        label=(nabz&&nabz.date_shamsi_full?nabz.date_shamsi_full:"۲۳ آذر ۱۴۰۵")+(hm?" · ساعت "+hm+" تهران":"");
+        srcLabel="ایران مارکت (TGJU) + نبض بازار";
       }
     }
-    if(Object.keys(merged).length) ok=applyLive(merged,label,chMap);
+    if(Object.keys(merged).length) ok=applyLive(merged,label,chMap,srcLabel);
     if(!ok){
       var asof=$("asof");
-      if(asof) asof.textContent="Prices in Toman · 22 Azar 1405 (13 Dec 2026) — آفلاین";
+      if(asof) asof.textContent="Prices in Toman · 23 Azar 1405 (14 Dec 2026) — آفلاین";
       var src=$("priceSrc");
-      if(src) src.textContent="منبع قیمت‌ها: قیمت‌های ۲۲ آذر ۱۴۰۵ (آفلاین، نسخه ذخیره‌شده).";
+      if(src) src.textContent="منبع قیمت‌ها: قیمت‌های ۲۳ آذر ۱۴۰۵ (آفلاین، نسخه ذخیره‌شده).";
     }
   });
 }
+/* دکمهٔ به‌روزرسانی دستی — با زدن آن قیمت‌ها همان لحظه تازه می‌شوند */
+if($("refreshBtn")) $("refreshBtn").addEventListener("click",function(){
+  var b=$("refreshBtn");
+  b.textContent="…"; b.disabled=true;
+  refreshPrices();
+  setTimeout(function(){ b.textContent="↻ Refresh"; b.disabled=false; },3000);
+});
 
 renderToday();renderCal();renderPrices();renderAdd();
 refreshPrices();
