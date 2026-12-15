@@ -836,6 +836,12 @@ if($("refreshBtn")) $("refreshBtn").addEventListener("click",function(){
 renderToday();renderCal();renderPrices();renderAdd();
 refreshPrices();
 setInterval(refreshPrices, 10*60*1000);
+/* Service worker: after one online visit, the app opens offline too */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
 </script>
 </body>
 </html>
