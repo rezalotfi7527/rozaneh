@@ -101,13 +101,17 @@ button{font-family:inherit;cursor:pointer;min-height:40px}
 .badge svg{width:30px;height:22px;display:block}
 .pcard .nm{font-weight:700;font-size:16px;line-height:1.2}
 .pcard .cd{color:var(--muted);font-size:12px;font-weight:600}
-.pcard .pr{font-size:22px;font-weight:800;letter-spacing:-.3px}
+.pcard .pr{font-size:22px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
+.pcard .pr.s9{font-size:17px}.pcard .pr.s12{font-size:14px}
+.pcard .row>div:last-child{min-width:0}
+.pcard .nm{overflow-wrap:break-word}
 .pcard .unit{color:var(--muted);font-size:12px;font-weight:600}
 .pcard .ch{font-size:13px;font-weight:700;margin-top:3px}
 .up{color:var(--green)}.down{color:var(--red)}.flat{color:var(--muted)}
-.pcard.hero{background:linear-gradient(135deg,#f6e8d8,#edf2df);border-radius:18px;padding:18px 16px;border-bottom:0;margin:6px 0 8px}
+.pcard.hero{background:linear-gradient(135deg,#f6e8d8,#edf2df);border-radius:18px;padding:18px 16px;border-bottom:0;margin:6px 0 8px;color:var(--ink)}
 .pcard.hero .nm{font-family:Lalezar,Vazirmatn,sans-serif;font-size:24px;font-weight:400}
 .pcard.hero .pr{font-size:30px}
+.pcard.hero .pr.s9{font-size:22px}.pcard.hero .pr.s12{font-size:18px}
 .pgrid.grid .pcard{display:block;border:1px solid #e3dac6;border-radius:16px;padding:14px;background:#fffdf7}
 .pgrid.grid .pcard .pr{margin-top:10px;text-align:left}
 .pgrid.grid .pcard .ch{text-align:left}
@@ -797,11 +801,13 @@ function renderPrices(){
   var html="", first=true;
   ASSETS.forEach(function(a){
     if(!shown[a.id])return;
+    var dg=fmt(a.price).replace(/[^\d]/g,"").length;
+    var pc=dg>10?" s12":dg>7?" s9":"";
     html+='<div class="pcard'+(first?" hero":"")+'" data-chart="'+a.id+'">'
       +'<button class="rm" data-rm="'+a.id+'" aria-label="Remove '+a.name+'">×</button>'
       +'<div class="row"><div class="badge">'+a.ic+'</div>'
       +'<div><div class="nm">'+a.name+'</div><div class="cd">'+a.code+'</div></div></div>'
-      +'<div><div class="pr">'+fmt(a.price)+' <span class="unit">'+a.unit+'</span></div>'+chHTML(a.ch)+'</div>'
+      +'<div><div class="pr'+pc+'">'+fmt(a.price)+' <span class="unit">'+a.unit+'</span></div>'+chHTML(a.ch)+'</div>'
       +'</div>';
     first=false;
   });
@@ -1000,6 +1006,12 @@ $("chartPills").addEventListener("click",function(e){
 });
 
 /* ---------- converter (مبدل) ---------- */
+var CONV_EXTRA=[{id:"toman",name:"تومان",code:"IRT",price:1,unit:"Toman"},{id:"rial",name:"ریال",code:"IRR",price:0.1,unit:"Rial"}];
+function convAsset(id){
+  var a=assetById(id); if(a)return a;
+  for(var i=0;i<CONV_EXTRA.length;i++)if(CONV_EXTRA[i].id===id)return CONV_EXTRA[i];
+  return null;
+}
 function assetToman(a){
   if(a.id==="ounce"){var u=assetById("usd");return a.price*(u&&u.price>0?u.price:0);}
   return a.price;
@@ -1013,14 +1025,15 @@ function fmtC(n){
 function renderConv(){
   var out=$("convOut"); if(!out)return;
   var amt=parseFloat($("convAmt").value); if(!(amt>0))amt=0;
-  var f=assetById($("convFrom").value), t=assetById($("convTo").value);
+  var f=convAsset($("convFrom").value), t=convAsset($("convTo").value);
   if(!f||!t){out.textContent="—";return;}
   var res=amt*assetToman(f)/assetToman(t);
   out.innerHTML="<b>"+fmtC(res)+"</b> "+t.name;
 }
 function initConverter(){
   var from=$("convFrom"), to=$("convTo"); if(!from||!to)return;
-  var opts=ASSETS.map(function(a){return '<option value="'+a.id+'">'+a.name+' ('+a.code+')</option>';}).join("");
+  var opts=ASSETS.map(function(a){return '<option value="'+a.id+'">'+a.name+' ('+a.code+')</option>';}).join("")
+    +CONV_EXTRA.map(function(a){return '<option value="'+a.id+'">'+a.name+' ('+a.code+')</option>';}).join("");
   from.innerHTML=opts; to.innerHTML=opts;
   from.value="gold18"; to.value="usd";
   ["convAmt","convFrom","convTo"].forEach(function(id){
