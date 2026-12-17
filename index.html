@@ -83,70 +83,70 @@ button{font-family:inherit;cursor:pointer;min-height:40px}
 .quote p{font-size:19px;line-height:2;margin:8px 0 4px;font-weight:500;white-space:pre-line}
 .quote .who{color:var(--muted);font-size:14px}
 
-/* prices — Chand style (dark) */
-#panelPrice{background:#000;border-radius:24px;padding:20px 18px 16px;margin-top:14px;box-shadow:var(--shadow)}
-.phead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:0 0 4px;direction:ltr;background:transparent;border:0;box-shadow:none;padding:0}
-.phead h2{margin:0;font-family:Lalezar,Vazirmatn,sans-serif;font-size:36px;font-weight:400;line-height:1.1;color:#f5f5f7}
-.phead .asof{color:#8e8e93;font-size:12.5px;font-family:"Oswald",sans-serif;margin-top:4px}
+/* prices — same glass theme as the calendar */
+#panelPrice{background:transparent;border:0;box-shadow:none;padding:0;margin-top:14px}
+.phead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:0 0 12px;direction:ltr;background:rgba(255,255,255,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.6);border-radius:20px;box-shadow:var(--shadow);padding:14px 16px}
+.phead h2{margin:0;font-family:Lalezar,Vazirmatn,sans-serif;font-size:36px;font-weight:400;line-height:1.1;color:var(--ink)}
+.phead .asof{color:var(--muted);font-size:12.5px;font-family:"Oswald",sans-serif;margin-top:4px}
 .tools{display:flex;gap:8px}
-.tools button{border:1px solid #3a3a3c;background:transparent;color:#f5f5f7;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;font-family:"Oswald",sans-serif}
+.tools button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;font-family:"Oswald",sans-serif}
 .tools button.add{background:var(--accent);border-color:var(--accent);color:#fff}
 .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;direction:ltr}
-.pcard{background:#1c1c1e;border:0;border-radius:20px;box-shadow:none;padding:14px;position:relative;font-family:"Oswald",sans-serif;cursor:pointer;display:flex;flex-direction:column;min-height:132px}
+.pcard{background:rgba(255,255,255,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.6);border-radius:20px;box-shadow:var(--shadow);padding:14px;position:relative;font-family:"Oswald",sans-serif;cursor:pointer;display:flex;flex-direction:column;min-height:132px}
 .pcard .top{display:flex;justify-content:space-between;align-items:flex-start}
 .badge{width:40px;height:40px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fffdf7;border:1px solid #e8ddc2;font-size:22px;box-shadow:0 2px 8px rgba(20,35,55,.08)}
 .badge svg{width:30px;height:22px;display:block}
-.pcard .nm{font-weight:700;font-size:14px;line-height:1.3;text-align:right;color:#f5f5f7}
-.pcard .nm small{display:block;color:#8e8e93;font-size:11px;font-weight:400}
+.pcard .nm{font-weight:700;font-size:14px;line-height:1.3;text-align:right;color:var(--ink)}
+.pcard .nm small{display:block;color:var(--muted);font-size:11px;font-weight:400}
 .pcard .ch{font-size:14px;font-weight:700;margin-top:auto}
 .pcard .ch.up{color:#ff453a}
 .pcard .ch.dn{color:#30d158}
-.pcard .ch.flat{color:#8e8e93}
-.pcard .pr{font-size:26px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;direction:ltr;text-align:left;color:#f5f5f7}
+.pcard .ch.flat{color:var(--muted)}
+.pcard .pr{font-size:26px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;direction:ltr;text-align:left;color:var(--ink)}
 .pcard .pr.s9{font-size:20px}.pcard .pr.s12{font-size:15px}
-.pcard .unit{color:#8e8e93;font-size:12px;font-weight:600}
+.pcard .unit{color:var(--muted);font-size:12px;font-weight:600}
 .up{color:#ff453a}.down{color:#30d158}.flat{color:var(--muted)}
-.rm{position:absolute;bottom:6px;right:10px;width:28px;height:28px;min-height:28px;border:0;background:transparent;color:#8e8e93;font-size:16px;cursor:pointer;z-index:2}
-.addpanel{display:none;background:#1c1c1e;border:0;border-radius:16px;box-shadow:none;padding:6px 14px;margin-bottom:12px;direction:ltr;font-family:"Oswald",sans-serif}
+.rm{position:absolute;bottom:6px;right:10px;width:28px;height:28px;min-height:28px;border:0;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;z-index:2}
+.addpanel{display:none;background:rgba(255,255,255,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.6);border-radius:16px;box-shadow:var(--shadow);padding:6px 14px;margin-bottom:12px;direction:ltr;font-family:"Oswald",sans-serif}
 .addpanel.on{display:block}
-.addrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #2c2c2e}
+.addrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .addrow:last-child{border-bottom:0}
 .addrow .badge{width:34px;height:34px;font-size:20px}
 .addrow .badge svg{width:22px;height:16px}
-.addrow .nm{flex:1;font-weight:600;font-size:14.5px;color:#f5f5f7}
-.addrow .pr{font-weight:700;font-size:14.5px;color:#f5f5f7}
+.addrow .nm{flex:1;font-weight:600;font-size:14.5px;color:var(--ink)}
+.addrow .pr{font-weight:700;font-size:14.5px;color:var(--ink)}
 .addrow button{border:0;border-radius:999px;background:var(--accent);color:#fff;font-weight:700;padding:4px 16px;font-size:14px}
-.addrow button.in{background:#2c2c2e;color:#8e8e93}
-.src{color:#8e8e93;font-size:12.5px;margin:14px 0 0;line-height:1.9;background:transparent;border:0;border-top:1px solid #2c2c2e;border-radius:0;box-shadow:none;padding:10px 2px 0}
+.addrow button.in{background:var(--chip);color:var(--muted)}
+.src{color:var(--muted);font-size:12.5px;margin:14px 0 0;line-height:1.9;background:rgba(255,255,255,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.6);border-radius:16px;box-shadow:var(--shadow);padding:10px 14px}
 .src a{color:#30d158}
-/* converter — magazine style */
-.converter{margin-top:18px;border-top:2px solid #2c2c2e;padding-top:14px}
-.converter h3{font-family:Lalezar,Vazirmatn,sans-serif;font-size:26px;font-weight:400;margin:0 0 10px;color:#f5f5f7}
+/* converter — same glass as the calendar cards */
+.converter{margin-top:18px;background:rgba(255,255,255,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.6);border-radius:20px;box-shadow:var(--shadow);padding:16px}
+.converter h3{font-family:Lalezar,Vazirmatn,sans-serif;font-size:26px;font-weight:400;margin:0 0 10px;color:var(--ink)}
 .conv-row{display:flex;gap:10px;align-items:flex-end;margin-bottom:10px}
-.conv-row label{flex:1;font-size:12.5px;color:#8e8e93;min-width:0}
-.conv-row input,.conv-row select{width:100%;padding:10px;border:1px solid #3a3a3c;border-radius:12px;background:#2c2c2e;color:#f5f5f7;font-family:inherit;font-size:15px;font-weight:700;margin-top:4px}
-.conv-out{flex:1;font-size:14px;color:#8e8e93;padding-bottom:10px;min-width:0;overflow-wrap:anywhere}
-.conv-out b{font-family:"Oswald",sans-serif;font-size:22px;color:#f5f5f7}
+.conv-row label{flex:1;font-size:12.5px;color:var(--muted);min-width:0}
+.conv-row input,.conv-row select{width:100%;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:inherit;font-size:15px;font-weight:700;margin-top:4px}
+.conv-out{flex:1;font-size:14px;color:var(--muted);padding-bottom:10px;min-width:0;overflow-wrap:anywhere}
+.conv-out b{font-family:"Oswald",sans-serif;font-size:22px;color:var(--ink)}
 .conv-out.small b{font-size:16px}
 /* price chart modal */
 .chartModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;align-items:flex-end;justify-content:center}
 .chartModal.on{display:flex}
-.chartBox{background:#1c1c1e;border-radius:24px 24px 0 0;padding:18px 18px 26px;width:100%;max-width:560px;max-height:88vh;overflow:auto;box-shadow:0 -10px 40px rgba(0,0,0,.3)}
-.chartClose{float:left;border:0;background:transparent;font-size:28px;line-height:1;color:#8e8e93;width:40px;height:40px;cursor:pointer}
+.chartBox{background:rgba(255,255,255,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.6);border-radius:24px 24px 0 0;padding:18px 18px 26px;width:100%;max-width:560px;max-height:88vh;overflow:auto;box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+.chartClose{float:left;border:0;background:transparent;font-size:28px;line-height:1;color:var(--muted);width:40px;height:40px;cursor:pointer}
 .chartTitle{display:flex;gap:12px;align-items:center}
 .chartTitle .badge{width:48px;height:48px;font-size:26px}
-.chartName{font-family:Lalezar,Vazirmatn,sans-serif;font-size:26px;line-height:1.2;color:#f5f5f7}
-.chartPrice{font-family:"Oswald",sans-serif;font-weight:800;font-size:18px;margin-top:2px;color:#f5f5f7}
-.chartSel{font-size:14px;margin-top:12px;line-height:2;color:#f5f5f7}
-.chartSel .lab{color:#8e8e93}
+.chartName{font-family:Lalezar,Vazirmatn,sans-serif;font-size:26px;line-height:1.2;color:var(--ink)}
+.chartPrice{font-family:"Oswald",sans-serif;font-weight:800;font-size:18px;margin-top:2px;color:var(--ink)}
+.chartSel{font-size:14px;margin-top:12px;line-height:2;color:var(--ink)}
+.chartSel .lab{color:var(--muted)}
 .chartSel .chup{color:#ff453a;font-weight:700}
 .chartSel .chdn{color:#30d158;font-weight:700}
 .pills{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 10px}
-.pills button{border:1px solid #3a3a3c;background:transparent;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;font-family:inherit;color:#f5f5f7;cursor:pointer}
-.pills button.on{background:#f5f5f7;border-color:#f5f5f7;color:#1c1c1e}
+.pills button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;font-family:inherit;color:var(--ink);cursor:pointer}
+.pills button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 #chartSvg{width:100%;height:auto;display:block;touch-action:none;cursor:pointer}
-.chartStats{font-size:14px;margin-top:10px;line-height:2;color:#f5f5f7}
-.chartNote{font-size:12.5px;color:#8e8e93;margin-top:6px;line-height:1.9}
+.chartStats{font-size:14px;margin-top:10px;line-height:2;color:var(--ink)}
+.chartNote{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.9}
 
 footer{margin-top:26px;text-align:center;color:var(--muted);font-size:14px;line-height:2;background:rgba(255,255,255,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.6);border-radius:12px;box-shadow:var(--shadow);padding:10px 12px}
 footer .maker{font-weight:800;color:var(--ink)}
@@ -163,16 +163,7 @@ footer .maker{font-weight:800;color:var(--ink)}
 .theme-row button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .evsum{color:var(--muted);font-size:14px;line-height:2;margin-top:6px;background:var(--chip);border-radius:12px;padding:8px 12px}
 html.force-dark{--bg:#0e1319;--card:#171f29;--ink:#eef3f8;--muted:#9aa7b5;--line:#26313f;--chip:#1f2a37;--shadow:0 10px 30px rgba(0,0,0,.35)}
-html.force-dark .cal,html.force-dark .card,html.force-dark .phead,html.force-dark .src,html.force-dark footer{background:rgba(23,31,41,.72);border-color:rgba(255,255,255,.12)}
-html.force-dark .phead{background:transparent;border-color:transparent}
-html.force-dark #panelPrice{background:#000}
-html.force-dark .addrow{border-bottom-color:#2c2c2e}
-html.force-dark .src{border-top-color:#2c2c2e}
-html.force-dark .converter{border-top-color:#2c2c2e}
-html.force-dark .conv-row input,html.force-dark .conv-row select{background:#2c2c2e;border-color:#3a3a3c}
-html.force-dark .pills button{border-color:#3a3a3c}
-html.force-dark .pills button.on{background:#f5f5f7;border-color:#f5f5f7;color:#1c1c1e}
-html.force-dark .chartBox{background:#1c1c1e}
+html.force-dark .cal,html.force-dark .card,html.force-dark .phead,html.force-dark .src,html.force-dark .pcard,html.force-dark .addpanel,html.force-dark .converter,html.force-dark .chartBox,html.force-dark footer{background:rgba(23,31,41,.72);border-color:rgba(255,255,255,.12)}
 html.force-light{--bg:#f4f6f8;--card:#ffffff;--ink:#17202b;--muted:#6b7684;--line:#e5e9ee;--chip:#eef2f5;--shadow:0 10px 30px rgba(20,35,55,.08)}
 @media (max-width:380px){.pcard .pr{font-size:20px}.hero .mname{font-size:36px}}
 </style>
