@@ -96,7 +96,15 @@ button{font-family:inherit;cursor:pointer;min-height:40px}
 .pcard{background:transparent;border:0;border-bottom:1px solid #e3dac6;border-radius:0;box-shadow:none;padding:14px 2px;position:relative;font-family:"Public Sans",sans-serif;cursor:pointer;display:flex;align-items:center;gap:12px}
 .pcard:last-child{border-bottom:0}
 .pcard .row{display:flex;align-items:center;gap:12px;order:1;min-width:0}
-.pcard>div:last-child{order:2;margin-inline-start:auto;text-align:right;flex:none}
+.pcard .spark{order:2;margin-inline-start:auto;flex:none;width:56px;height:24px}
+.pcard .spark svg{display:block}
+.pcard .pinfo{order:3;text-align:right;flex:none}
+.psec{font-family:Georgia,serif;font-size:15px;color:#8a7a5f;border-bottom:2px solid #262019;padding:12px 2px 4px;margin-top:6px}
+.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;margin-top:3px}
+.pill.up{background:#dcf2e3;color:#137a37}
+.pill.dn{background:#fbe3e0;color:#b3261e}
+.pill.flat{background:#eef2f5;color:var(--muted)}
+.lh{font-size:10.5px;color:#a08b62;margin-top:2px}
 .badge{width:44px;height:44px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fffdf7;border:1px solid #e8ddc2;font-size:24px;box-shadow:0 2px 8px rgba(20,35,55,.08)}
 .badge svg{width:30px;height:22px;display:block}
 .pcard .nm{font-weight:700;font-size:16px;line-height:1.2}
@@ -108,15 +116,11 @@ button{font-family:inherit;cursor:pointer;min-height:40px}
 .pcard .unit{color:var(--muted);font-size:12px;font-weight:600}
 .pcard .ch{font-size:13px;font-weight:700;margin-top:3px}
 .up{color:var(--green)}.down{color:var(--red)}.flat{color:var(--muted)}
-.pcard.hero{background:linear-gradient(135deg,#f6e8d8,#edf2df);border-radius:18px;padding:18px 16px;border-bottom:0;margin:6px 0 8px;color:var(--ink)}
-.pcard.hero .nm{font-family:Lalezar,Vazirmatn,sans-serif;font-size:24px;font-weight:400}
-.pcard.hero .pr{font-size:30px}
-.pcard.hero .pr.s9{font-size:22px}.pcard.hero .pr.s12{font-size:18px}
 .pgrid.grid .pcard{display:block;border:1px solid #e3dac6;border-radius:16px;padding:14px;background:#fffdf7}
 .pgrid.grid .pcard .pr{margin-top:10px;text-align:left}
-.pgrid.grid .pcard .ch{text-align:left}
-.pgrid.grid .pcard>div:last-child{margin-inline-start:0;text-align:left}
-.rm{position:static;order:3;flex:none;width:30px;height:30px;min-height:30px;border:0;background:transparent;color:var(--muted);font-size:18px;cursor:pointer}
+.pgrid.grid .pcard .spark{display:block;margin:12px 0 0}
+.pgrid.grid .pcard .pinfo{margin-inline-start:0;text-align:left}
+.rm{position:static;order:4;flex:none;width:30px;height:30px;min-height:30px;border:0;background:transparent;color:var(--muted);font-size:18px;cursor:pointer}
 .pgrid.grid .pcard{position:relative}
 .pgrid.grid .rm{position:absolute;top:6px;right:6px}
 .addpanel{display:none;background:transparent;border:0;border-top:1px solid #e3dac6;border-radius:0;box-shadow:none;padding:8px 2px;margin-bottom:12px;direction:ltr;font-family:"Public Sans",sans-serif}
@@ -173,7 +177,8 @@ html.force-dark{--bg:#0e1319;--card:#171f29;--ink:#eef3f8;--muted:#9aa7b5;--line
 html.force-dark .cal,html.force-dark .card,html.force-dark .phead,html.force-dark .src,html.force-dark footer{background:rgba(23,31,41,.72);border-color:rgba(255,255,255,.12)}
 html.force-dark #panelPrice{background:#211a12}
 html.force-dark .pcard{border-bottom-color:#3a2f1d}
-html.force-dark .pcard.hero{background:linear-gradient(135deg,#3a2c14,#24301f)}
+html.force-dark .psec{color:#cbb37a;border-bottom-color:#e8ddc2}
+html.force-dark .lh{color:#b39d6b}
 html.force-dark .badge{background:#2c2417;border-color:#4a3d22}
 html.force-dark .pgrid.grid .pcard{background:#2a2113;border-color:#3a2f1d}
 html.force-dark .addpanel{border-top-color:#3a2f1d}
@@ -584,25 +589,25 @@ var QUOTES=[
 /* prices snapshot — 23 Azar 1405 / 14 Dec 2026 (nabz, fresh 09:56 Tehran) */
 var INGOT='<svg viewBox="0 0 48 32" width="30" height="22"><defs><linearGradient id="gld" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".55" stop-color="#f2c230"/><stop offset="1" stop-color="#c9930a"/></linearGradient></defs><polygon points="10,28 16,6 32,6 38,28" fill="url(#gld)" stroke="#a67c00" stroke-width="1"/><polygon points="16,6 32,6 35,12 13,12" fill="#ffedb0" opacity=".85"/></svg>';
 var ASSETS=[
- {id:"usd",name:"US Dollar",code:"USD",sym:"$",color:"#1a7f4b",ic:"🇺🇸",price:292655,ch:0,unit:"Toman",core:1},
- {id:"eur",name:"Euro",code:"EUR",sym:"€",color:"#2456a6",ic:"🇪🇺",price:315500,ch:0,unit:"Toman",core:1},
- {id:"gbp",name:"British Pound",code:"GBP",sym:"£",color:"#5b3a8e",ic:"🇬🇧",price:374100,ch:0,unit:"Toman",core:1},
- {id:"aed",name:"UAE Dirham",code:"AED",sym:"د.إ",color:"#0e7c66",ic:"🇦🇪",price:79690,ch:0,unit:"Toman",core:1},
- {id:"gold18",name:"Gold 18K (gram)",code:"GOLD",sym:"Au",color:"#c9930a",ic:INGOT,price:25232010,ch:0,unit:"Toman",core:1},
- {id:"emami",name:"Emami Coin",code:"COIN",sym:"◉",color:"#b8860b",ic:"🪙",price:252000000,ch:0,unit:"Toman",core:1},
- {id:"ounce",name:"Gold Ounce",code:"XAU",sym:"oz",color:"#8a6d1f",ic:INGOT,price:3794.85,ch:0,unit:"USD",core:1},
- {id:"try",name:"Turkish Lira",code:"TRY",sym:"₺",color:"#c0392b",ic:"🇹🇷",price:5800,ch:0,unit:"Toman"},
- {id:"cny",name:"Chinese Yuan",code:"CNY",sym:"¥",color:"#b03a2e",ic:"🇨🇳",price:43900,ch:0,unit:"Toman"},
- {id:"cad",name:"Canadian Dollar",code:"CAD",sym:"C$",color:"#a93226",ic:"🇨🇦",price:203400,ch:0,unit:"Toman"},
- {id:"aud",name:"Australian Dollar",code:"AUD",sym:"A$",color:"#1f618d",ic:"🇦🇺",price:190600,ch:0,unit:"Toman"},
- {id:"chf",name:"Swiss Franc",code:"CHF",sym:"Fr",color:"#922b21",ic:"🇨🇭",price:338900,ch:0,unit:"Toman"},
- {id:"rub",name:"Russian Ruble",code:"RUB",sym:"₽",color:"#2e5a88",ic:"🇷🇺",price:3525,ch:0,unit:"Toman"},
- {id:"half",name:"Half Coin",code:"COIN",sym:"◉",color:"#b8860b",ic:"🪙",price:135000000,ch:0,unit:"Toman"},
- {id:"quarter",name:"Quarter Coin",code:"COIN",sym:"◉",color:"#b8860b",ic:"🪙",price:70900000,ch:0,unit:"Toman"},
- {id:"mesghal",name:"Gold Mesghal",code:"GOLD",sym:"Au",color:"#c9930a",ic:INGOT,price:108750000,ch:0,unit:"Toman"},
- {id:"btc",name:"Bitcoin",code:"BTC",sym:"₿",color:"#f7931a",ic:"₿",price:13010226000,ch:0,unit:"Toman",core:1},
- {id:"eth",name:"Ethereum",code:"ETH",sym:"Ξ",color:"#627eea",ic:"Ξ",price:405007000,ch:0,unit:"Toman",core:1},
- {id:"usdt",name:"Tether",code:"USDT",sym:"₮",color:"#26a17b",ic:"₮",price:296000,ch:0,unit:"Toman",core:1}
+ {id:"usd",name:"US Dollar",code:"USD",sym:"$",color:"#1a7f4b",ic:"🇺🇸",cat:"fx",price:292655,ch:0,unit:"Toman",core:1},
+ {id:"eur",name:"Euro",code:"EUR",sym:"€",color:"#2456a6",ic:"🇪🇺",cat:"fx",price:315500,ch:0,unit:"Toman",core:1},
+ {id:"gbp",name:"British Pound",code:"GBP",sym:"£",color:"#5b3a8e",ic:"🇬🇧",cat:"fx",price:374100,ch:0,unit:"Toman",core:1},
+ {id:"aed",name:"UAE Dirham",code:"AED",sym:"د.إ",color:"#0e7c66",ic:"🇦🇪",cat:"fx",price:79690,ch:0,unit:"Toman",core:1},
+ {id:"gold18",name:"Gold 18K (gram)",code:"GOLD",sym:"Au",color:"#c9930a",ic:INGOT,cat:"gold",price:25232010,ch:0,unit:"Toman",core:1},
+ {id:"emami",name:"Emami Coin",code:"COIN",sym:"◉",color:"#b8860b",ic:"🪙",cat:"gold",price:252000000,ch:0,unit:"Toman",core:1},
+ {id:"ounce",name:"Gold Ounce",code:"XAU",sym:"oz",color:"#8a6d1f",ic:INGOT,cat:"gold",price:3794.85,ch:0,unit:"USD",core:1},
+ {id:"try",name:"Turkish Lira",code:"TRY",sym:"₺",color:"#c0392b",ic:"🇹🇷",cat:"fx",price:5800,ch:0,unit:"Toman"},
+ {id:"cny",name:"Chinese Yuan",code:"CNY",sym:"¥",color:"#b03a2e",ic:"🇨🇳",cat:"fx",price:43900,ch:0,unit:"Toman"},
+ {id:"cad",name:"Canadian Dollar",code:"CAD",sym:"C$",color:"#a93226",ic:"🇨🇦",cat:"fx",price:203400,ch:0,unit:"Toman"},
+ {id:"aud",name:"Australian Dollar",code:"AUD",sym:"A$",color:"#1f618d",ic:"🇦🇺",cat:"fx",price:190600,ch:0,unit:"Toman"},
+ {id:"chf",name:"Swiss Franc",code:"CHF",sym:"Fr",color:"#922b21",ic:"🇨🇭",cat:"fx",price:338900,ch:0,unit:"Toman"},
+ {id:"rub",name:"Russian Ruble",code:"RUB",sym:"₽",color:"#2e5a88",ic:"🇷🇺",cat:"fx",price:3525,ch:0,unit:"Toman"},
+ {id:"half",name:"Half Coin",code:"COIN",sym:"◉",color:"#b8860b",ic:"🪙",cat:"gold",price:135000000,ch:0,unit:"Toman"},
+ {id:"quarter",name:"Quarter Coin",code:"COIN",sym:"◉",color:"#b8860b",ic:"🪙",cat:"gold",price:70900000,ch:0,unit:"Toman"},
+ {id:"mesghal",name:"Gold Mesghal",code:"GOLD",sym:"Au",color:"#c9930a",ic:INGOT,cat:"gold",price:108750000,ch:0,unit:"Toman"},
+ {id:"btc",name:"Bitcoin",code:"BTC",sym:"₿",color:"#f7931a",ic:"₿",cat:"crypto",price:13010226000,ch:0,unit:"Toman",core:1},
+ {id:"eth",name:"Ethereum",code:"ETH",sym:"Ξ",color:"#627eea",ic:"Ξ",cat:"crypto",price:405007000,ch:0,unit:"Toman",core:1},
+ {id:"usdt",name:"Tether",code:"USDT",sym:"₮",color:"#26a17b",ic:"₮",cat:"crypto",price:296000,ch:0,unit:"Toman",core:1}
 ];
 
 /* ---------- helpers ---------- */
@@ -793,28 +798,34 @@ try{if(!localStorage.getItem("rozaneh-crypto-added")){["btc","eth","usdt"].forEa
 function assetById(id){for(var i=0;i<ASSETS.length;i++)if(ASSETS[i].id===id)return ASSETS[i];return null;}
 function fmt(n){return n.toLocaleString("en-US",{maximumFractionDigits:n<10000&&n%1?2:0})}
 function chHTML(ch){
-  if(!ch)return '<div class="ch flat">— 0.00%</div>';
+  if(!ch)return '<span class="pill flat">— 0.00%</span>';
   var cls=ch>0?"up":"down",arrow=ch>0?"▲":"▼";
-  return '<div class="ch '+cls+'">'+arrow+" "+Math.abs(ch).toFixed(2)+"%</div>";
+  return '<span class="pill '+cls+'">'+arrow+" "+Math.abs(ch).toFixed(2)+"%</span>";
 }
+var GROUPS=[{cat:"fx",title:"ارزها"},{cat:"gold",title:"طلا و سکه"},{cat:"crypto",title:"ارز دیجیتال"}];
 function renderPrices(){
-  var html="", first=true;
-  ASSETS.forEach(function(a){
-    if(!shown[a.id])return;
-    var dg=fmt(a.price).replace(/[^\d]/g,"").length;
-    var pc=dg>10?" s12":dg>7?" s9":"";
-    html+='<div class="pcard'+(first?" hero":"")+'" data-chart="'+a.id+'">'
-      +'<button class="rm" data-rm="'+a.id+'" aria-label="Remove '+a.name+'">×</button>'
-      +'<div class="row"><div class="badge">'+a.ic+'</div>'
-      +'<div><div class="nm">'+a.name+'</div><div class="cd">'+a.code+'</div></div></div>'
-      +'<div><div class="pr'+pc+'">'+fmt(a.price)+' <span class="unit">'+a.unit+'</span></div>'+chHTML(a.ch)+'</div>'
-      +'</div>';
-    first=false;
+  var html="";
+  GROUPS.forEach(function(g){
+    var items=ASSETS.filter(function(a){return a.cat===g.cat&&shown[a.id];});
+    if(!items.length)return;
+    html+='<div class="psec">'+g.title+'</div>';
+    items.forEach(function(a){
+      var dg=fmt(a.price).replace(/[^\d]/g,"").length;
+      var pc=dg>10?" s12":dg>7?" s9":"";
+      html+='<div class="pcard" data-chart="'+a.id+'">'
+        +'<button class="rm" data-rm="'+a.id+'" aria-label="Remove '+a.name+'">×</button>'
+        +'<div class="row"><div class="badge">'+a.ic+'</div>'
+        +'<div><div class="nm">'+a.name+'</div><div class="cd">'+a.code+'</div></div></div>'
+        +'<span class="spark" data-spark="'+a.id+'"></span>'
+        +'<div class="pinfo"><div class="pr'+pc+'">'+fmt(a.price)+' <span class="unit">'+a.unit+'</span></div><div>'+chHTML(a.ch)+'</div><div class="lh" data-lh="'+a.id+'"></div></div>'
+        +'</div>';
+    });
   });
   $("pgrid").innerHTML=html;
   var rms=$("pgrid").querySelectorAll("[data-rm]");
   for(var i=0;i<rms.length;i++)rms[i].addEventListener("click",function(){
     delete shown[this.getAttribute("data-rm")];saveShown();renderPrices();renderAdd();});
+  loadSparks();
 }
 function renderAdd(){
   var html="";
@@ -947,6 +958,45 @@ if($("refreshBtn")) $("refreshBtn").addEventListener("click",function(){
 var HIST_MAP={usd:"USD_IRR_FREE",eur:"EUR_IRR_FREE",gbp:"GBP_IRR_FREE",aed:"AED_IRR_FREE",try:"TRY_IRR_FREE",cny:"CNY_IRR_FREE",cad:"CAD_IRR_FREE",aud:"AUD_IRR_FREE",chf:"CHF_IRR_FREE",rub:"RUB_IRR_FREE",gold18:"GOLD_18K_IRR",emami:"COIN_EMAMI_IRR",half:"COIN_HALF_IRR",quarter:"COIN_QUARTER_IRR",mesghal:"GOLD_MESGHAL_IRR",ounce:"XAU_USD",btc:"BTC_USD",eth:"ETH_USD",usdt:"USDT_IRR"};
 var HIST_BASE="https://raw.githubusercontent.com/iran-market/iran-market.github.io/main/data/history/";
 var chartCache={}, chartAsset=null, chartRange=30, chartPts=[];
+function fetchHist(file,id){
+  if(chartCache[file])return Promise.resolve(chartCache[file]);
+  return fetch(HIST_BASE+file+".json",{cache:"force-cache"}).then(function(r){if(!r.ok)throw new Error("hist "+r.status);return r.json();}).then(function(j){
+    var pts=(j.data||[]).map(function(p){return{t:Date.parse(p.t),v:p.close,h:p.high,l:p.low};}).filter(function(p){return p.t&&typeof p.v==="number"&&p.v>0;});
+    if(id==="btc"||id==="eth"){var u=assetById("usd");var rate=u&&u.price>0?u.price:0;if(rate>0)pts.forEach(function(p){p.v=Math.round(p.v*rate);if(typeof p.h==="number")p.h=Math.round(p.h*rate);if(typeof p.l==="number")p.l=Math.round(p.l*rate);});}
+    chartCache[file]=pts; return pts;
+  });
+}
+function sparkSVG(pts){
+  var sel=pts.slice(-30);
+  if(sel.length<2)return "";
+  var mn=Math.min.apply(null,sel.map(function(p){return p.v;})), mx=Math.max.apply(null,sel.map(function(p){return p.v;}));
+  var up=sel[sel.length-1].v>=sel[0].v, col=up?"#1a9e4b":"#d33";
+  var W=56,H=24;
+  function X(i){return (i*W/(sel.length-1)).toFixed(1);}
+  function Y(v){return (H-2-((v-mn)/((mx-mn)||1))*(H-4)).toFixed(1);}
+  var line=sel.map(function(p,i){return X(i)+","+Y(p.v);}).join(" ");
+  return '<svg viewBox="0 0 56 24" width="56" height="24"><polyline points="'+line+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+}
+/* sparklines + day low/high: background, 3 at a time, cached — never breaks the list */
+function loadSparks(){
+  var grid=$("pgrid"); if(!grid)return;
+  var ids=ASSETS.filter(function(a){return shown[a.id]&&HIST_MAP[a.id];}).map(function(a){return a.id;});
+  var i=0;
+  function next(){
+    if(i>=ids.length)return;
+    var id=ids[i++];
+    fetchHist(HIST_MAP[id],id).then(function(pts){
+      var sp=grid.querySelector('[data-spark="'+id+'"]');
+      if(sp)sp.innerHTML=sparkSVG(pts);
+      var last=pts[pts.length-1];
+      var lh=grid.querySelector('[data-lh="'+id+'"]');
+      if(lh&&last&&typeof last.h==="number"&&typeof last.l==="number"){
+        lh.textContent="کم: "+fmt(last.l)+" · بیش: "+fmt(last.h);
+      }
+    }).catch(function(){}).then(next);
+  }
+  next();next();next();
+}
 function fmtDateJ(ts){var d=new Date(ts);var j=toJalaali(d.getFullYear(),d.getMonth()+1,d.getDate());return fa(j.jd)+" "+MONTHS[j.jm-1]+" "+fa(j.jy);}
 function openChart(id){
   chartAsset=assetById(id); if(!chartAsset) return;
@@ -958,11 +1008,8 @@ function openChart(id){
   if(!file){$("chartNote").textContent="برای این دارایی تاریخچه‌ای نیست.";$("chartStats").textContent="";$("chartSvg").innerHTML="";return;}
   if(chartCache[file]){chartPts=chartCache[file];drawChart();return;}
   $("chartNote").textContent="در حال گرفتن تاریخچه…";
-  fetch(HIST_BASE+file+".json",{cache:"force-cache"}).then(function(r){if(!r.ok)throw new Error("hist "+r.status);return r.json();}).then(function(j){
-    var pts=(j.data||[]).map(function(p){return{t:Date.parse(p.t),v:p.close};}).filter(function(p){return p.t&&typeof p.v==="number"&&p.v>0;});
-    if(id==="btc"||id==="eth"){var u=assetById("usd");var rate=u&&u.price>0?u.price:0;if(rate>0)pts.forEach(function(p){p.v=Math.round(p.v*rate);});}
-    chartCache[file]=pts; chartPts=pts; drawChart();
-  }).catch(function(){$("chartNote").textContent="نت نشد تاریخچه را بگیرد؛ دوباره تلاش کن.";});
+  fetchHist(file,id).then(function(pts){chartPts=pts;drawChart();})
+  .catch(function(){$("chartNote").textContent="نت نشد تاریخچه را بگیرد؛ دوباره تلاش کن.";});
 }
 function drawChart(){
   var pts=chartPts, svg=$("chartSvg");
