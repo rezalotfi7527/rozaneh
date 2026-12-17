@@ -93,26 +93,26 @@ button{font-family:inherit;cursor:pointer;min-height:40px}
 .tools button.add{background:var(--accent);border-color:var(--accent);color:#fff}
 .pgrid{display:grid;grid-template-columns:1fr;gap:0;direction:ltr}
 .pgrid.grid{grid-template-columns:1fr 1fr;gap:12px}
-.pcard{background:transparent;border:0;border-bottom:1px solid #e3dac6;border-radius:0;box-shadow:none;padding:14px 2px;position:relative;font-family:"Public Sans",sans-serif;cursor:pointer;display:flex;align-items:center;gap:12px}
+.pcard{background:transparent;border:0;border-bottom:1px solid #e3dac6;border-radius:0;box-shadow:none;padding:14px 2px;position:relative;font-family:"Public Sans",sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pcard:last-child{border-bottom:0}
-.pcard .row{display:flex;align-items:center;gap:12px;order:1;min-width:0}
-.pcard .spark{order:2;margin-inline-start:auto;flex:none;width:56px;height:24px}
-.pcard .spark svg{display:block}
+.pcard .row{display:flex;align-items:center;gap:8px;order:1;min-width:0}
+.pcard .spark{order:2;margin-inline-start:auto;flex:none;width:44px;height:24px}
+.pcard .spark svg{display:block;width:100%;height:auto}
 .pcard .pinfo{order:3;text-align:right;flex:none}
+.pcard>.lh{flex:0 0 100%;order:5;text-align:right}
 .psec{font-family:Georgia,serif;font-size:15px;color:#8a7a5f;border-bottom:2px solid #262019;padding:12px 2px 4px;margin-top:6px}
 .pill{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;margin-top:3px}
 .pill.up{background:#dcf2e3;color:#137a37}
 .pill.dn{background:#fbe3e0;color:#b3261e}
 .pill.flat{background:#eef2f5;color:var(--muted)}
 .lh{font-size:10.5px;color:#a08b62;margin-top:2px}
-.badge{width:44px;height:44px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fffdf7;border:1px solid #e8ddc2;font-size:24px;box-shadow:0 2px 8px rgba(20,35,55,.08)}
+.badge{width:40px;height:40px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fffdf7;border:1px solid #e8ddc2;font-size:24px;box-shadow:0 2px 8px rgba(20,35,55,.08)}
 .badge svg{width:30px;height:22px;display:block}
-.pcard .nm{font-weight:700;font-size:16px;line-height:1.2}
+.pcard .nm{font-weight:700;font-size:15px;line-height:1.2}
 .pcard .cd{color:var(--muted);font-size:12px;font-weight:600}
 .pcard .pr{font-size:22px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
 .pcard .pr.s9{font-size:17px}.pcard .pr.s12{font-size:14px}
 .pcard .row>div:last-child{min-width:0}
-.pcard .nm{overflow-wrap:break-word}
 .pcard .unit{color:var(--muted);font-size:12px;font-weight:600}
 .pcard .ch{font-size:13px;font-weight:700;margin-top:3px}
 .up{color:var(--green)}.down{color:var(--red)}.flat{color:var(--muted)}
@@ -141,8 +141,9 @@ button{font-family:inherit;cursor:pointer;min-height:40px}
 .conv-row{display:flex;gap:10px;align-items:flex-end;margin-bottom:10px}
 .conv-row label{flex:1;font-size:12.5px;color:var(--muted);min-width:0}
 .conv-row input,.conv-row select{width:100%;padding:10px;border:1px solid #ddd2b8;border-radius:12px;background:#fffdf7;color:var(--ink);font-family:inherit;font-size:15px;font-weight:700;margin-top:4px}
-.conv-out{flex:1;font-size:14px;color:var(--muted);padding-bottom:10px;min-width:0}
+.conv-out{flex:1;font-size:14px;color:var(--muted);padding-bottom:10px;min-width:0;overflow-wrap:anywhere}
 .conv-out b{font-family:"Public Sans",sans-serif;font-size:22px;color:var(--ink)}
+.conv-out.small b{font-size:16px}
 /* price chart modal */
 .chartModal{display:none;position:fixed;inset:0;background:rgba(20,18,10,.55);z-index:99;align-items:flex-end;justify-content:center}
 .chartModal.on{display:flex}
@@ -817,7 +818,8 @@ function renderPrices(){
         +'<div class="row"><div class="badge">'+a.ic+'</div>'
         +'<div><div class="nm">'+a.name+'</div><div class="cd">'+a.code+'</div></div></div>'
         +'<span class="spark" data-spark="'+a.id+'"></span>'
-        +'<div class="pinfo"><div class="pr'+pc+'">'+fmt(a.price)+' <span class="unit">'+a.unit+'</span></div><div>'+chHTML(a.ch)+'</div><div class="lh" data-lh="'+a.id+'"></div></div>'
+        +'<div class="pinfo"><div class="pr'+pc+'">'+fmt(a.price)+' <span class="unit">'+a.unit+'</span></div><div>'+chHTML(a.ch)+'</div></div>'
+        +'<div class="lh" data-lh="'+a.id+'"></div>'
         +'</div>';
     });
   });
@@ -865,9 +867,10 @@ var LIVE_MAP2={usd:"USD_IRR_FREE",eur:"EUR_IRR_FREE",gbp:"GBP_IRR_FREE",gold18:"
 function applyLive(data, label, chMap, srcLabel){
   var updated=0;
   ASSETS.forEach(function(a){
-    var k=LIVE_MAP[a.id], v=data && data[k];
-    if(typeof v==="number" && v>0){a.price=v; updated++;}
     if(chMap && typeof chMap[a.id]==="number") a.ch=chMap[a.id];
+    var k=LIVE_MAP[a.id]; if(!k) return;
+    var v=data && data[k];
+    if(typeof v==="number" && v>0){a.price=v; updated++;}
   });
   if(!updated) return false;
   renderConv();
@@ -906,7 +909,7 @@ function refreshPrices(){
       im.data.forEach(function(x){
         var id=null;
         Object.keys(LIVE_MAP2).forEach(function(k){if(LIVE_MAP2[k]===x.symbol) id=k;});
-        if(id && typeof x.price==="number" && x.price>0 && imWins){
+        if(id && LIVE_MAP[id] && typeof x.price==="number" && x.price>0 && imWins){
           merged[LIVE_MAP[id]]=x.price;
           if(typeof x.change_pct==="number") chMap[id]=x.change_pct;
         }
@@ -1075,11 +1078,13 @@ function renderConv(){
   var f=convAsset($("convFrom").value), t=convAsset($("convTo").value);
   if(!f||!t){out.textContent="—";return;}
   var res=amt*assetToman(f)/assetToman(t);
-  out.innerHTML="<b>"+fmtC(res)+"</b> "+t.name;
+  var txt=fmtC(res);
+  out.className="conv-out"+(txt.replace(/[^\d]/g,"").length>10?" small":"");
+  out.innerHTML="<b>"+txt+"</b> "+t.name;
 }
 function initConverter(){
   var from=$("convFrom"), to=$("convTo"); if(!from||!to)return;
-  var opts=ASSETS.map(function(a){return '<option value="'+a.id+'">'+a.name+' ('+a.code+')</option>';}).join("")
+  var opts=ASSETS.map(function(a){var lbl=a.name.indexOf("(")>=0?a.name:a.name+" ("+a.code+")";return '<option value="'+a.id+'">'+lbl+'</option>';}).join("")
     +CONV_EXTRA.map(function(a){return '<option value="'+a.id+'">'+a.name+' ('+a.code+')</option>';}).join("");
   from.innerHTML=opts; to.innerHTML=opts;
   from.value="gold18"; to.value="usd";
