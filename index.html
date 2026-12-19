@@ -88,6 +88,8 @@ button{font-family:inherit;cursor:pointer;min-height:40px}
 .phead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:0 0 12px;direction:ltr;background:rgba(255,255,255,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.6);border-radius:20px;box-shadow:var(--shadow);padding:14px 16px}
 .phead h2{margin:0;font-family:Lalezar,Vazirmatn,sans-serif;font-size:36px;font-weight:400;line-height:1.1;color:var(--ink)}
 .phead .asof{color:var(--muted);font-size:12.5px;font-family:"Oswald",sans-serif;margin-top:4px}
+.phead .asof #asofEn{display:block;direction:ltr;text-align:left}
+.phead .asof #asofFa{display:block;font-family:"Vazirmatn",sans-serif;direction:rtl;text-align:right}
 .tools{display:flex;gap:8px}
 .tools button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;font-family:"Oswald",sans-serif}
 .tools button.add{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -242,7 +244,7 @@ html.force-light{--bg:#f4f6f8;--card:#ffffff;--ink:#17202b;--muted:#6b7684;--lin
     <div class="phead">
       <div>
         <h2>جیب خالی</h2>
-        <div class="asof" id="asof">در حال به‌روزرسانی قیمت‌ها…</div>
+        <div class="asof" id="asof"><span id="asofEn">Prices in Toman</span><span id="asofFa">در حال به‌روزرسانی قیمت‌ها…</span></div>
       </div>
       <div class="tools">
         <button id="refreshBtn" aria-label="Refresh prices">↻ Refresh</button>
@@ -845,8 +847,8 @@ function applyLive(data, label, chMap, srcLabel){
   });
   if(!updated) return false;
   renderConv();
-  var asof=$("asof");
-  if(asof) asof.textContent="Prices in Toman · "+label;
+  var af=$("asofFa");
+  if(af) af.textContent=label;
   var src=$("priceSrc");
   if(src) src.textContent="منبع قیمت‌ها: "+(srcLabel||"ایران مارکت (TGJU) + نبض بازار")+" — به‌روز شده: "+label;
   renderPrices(); renderAdd();
@@ -913,8 +915,9 @@ function refreshPrices(){
     }
     if(Object.keys(merged).length) ok=applyLive(merged,label,chMap,srcLabel);
     if(!ok){ renderPrices(); renderAdd(); renderConv();
-      var asof=$("asof");
-      if(asof) asof.textContent="Prices in Toman · 23 Azar 1405 (14 Dec 2026) — آفلاین";
+      var ae=$("asofEn"), af2=$("asofFa");
+      if(ae) ae.textContent="Prices in Toman · 23 Azar 1405 (14 Dec 2026)";
+      if(af2) af2.textContent="آفلاین";
       var src=$("priceSrc");
       if(src) src.textContent="منبع قیمت‌ها: قیمت‌های ۲۳ آذر ۱۴۰۵ (آفلاین، نسخه ذخیره‌شده).";
     }
