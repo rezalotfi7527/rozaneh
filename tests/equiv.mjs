@@ -1,0 +1,181 @@
+/* Old-vs-new render equivalence: runs the ORIGINAL single-file script (from
+   the backup) in a vm context and the NEW component modules in this process,
+   both against the SAME fixture price data and the SAME stub DOM, then
+   compares every rendered surface. Any difference = the refactor changed
+   behavior. Usage: node tests/equiv.mjs (exit 0 = identical) */
+import fs from "node:fs";
+import vm from "node:vm";
+import { createDocument, createLocalStorage, setupStaticStubs, StubEl, sleep } from "./stub-dom.mjs";
+
+const ORIG = "/tmp/rozaneh-backup-20261223/index.html";
+const FIX = "/tmp/rozaneh-fixtures";
+
+const nabz = JSON.parse(fs.readFileSync(`${FIX}/nabz.json`, "utf-8"));
+const popular = JSON.parse(fs.readFileSync(`${FIX}/popular.json`, "utf-8"));
+const binance = JSON.parse(fs.readFileSync(`${FIX}/binance.json`, "utf-8"));
+
+function syntheticHistory(){
+  const data = [];
+  const base = Date.parse("2026-12-23T00:00:00Z");
+  for (let i = 29; i >= 0; i--) {
+    const t = new Date(base - i * 864e5).toISOString().slice(0, 10);
+    const close = 288000 - i * 100;
+    data.push({ t, close, high: close + 500, low: close - 500 });
+  }
+  return { data };
+}
+
+function fixtureFetch(url){
+  const u = String(url);
+  let data;
+  if (u.includes("nabz/main/market.json")) data = nabz;
+  else if (u.includes("data/popular.json")) data = popular;
+  else if (u.includes("data/binance.json")) data = binance;
+  else if (u.includes("/data/history/")) {
+    // delay history so loadChanges cannot race the comparison
+    return new Promise((res) => setTimeout(() => res({ ok: true, json: async () => syntheticHistory() }), 5000));
+  } else throw new Error("unexpected fetch: " + u);
+  return Promise.resolve({ ok: true, json: async () => data });
+}
+
+let pass = 0, fail = 0;
+function ok(cond, name, extra = ""){
+  if (cond) { pass++; console.log("PASS", name); }
+  else { fail++; console.log("FAIL", name, extra); }
+}
+function compare(name, a, b){
+  if (a === b) { pass++; console.log("PASS", name); }
+  else {
+    fail++;
+    console.log("FAIL", name);
+    console.log("  OLD:", JSON.stringify(a)?.slice(0, 400));
+    console.log("  NEW:", JSON.stringify(b)?.slice(0, 400));
+  }
+}
+
+function capture(doc){
+  const g = (id) => doc.getElementById(id);
+  return {
+    scene: g("scene").innerHTML,
+    heroMonth: g("heroMonth").textContent,
+    heroSub: g("heroSub").textContent,
+    grid: g("grid").innerHTML,
+    detail: g("detail").innerHTML,
+    todayFa: g("todayFa").textContent,
+    todayGreg: g("todayGreg").textContent,
+    quoteText: g("quoteText").textContent,
+    quoteWho: g("quoteWho").textContent,
+    pgrid: g("pgrid").innerHTML,
+    addPanel: g("addPanel").innerHTML,
+    asof: g("asof").textContent,
+    priceSrc: g("priceSrc").textContent,
+    convOut: g("convOut").innerHTML,
+    goDay: g("goDay").innerHTML,
+    goDayVal: g("goDay").value,
+    goMonth: g("goMonth").innerHTML,
+    goYear: g("goYear").innerHTML,
+  };
+}
+
+async function waitAsof(doc, timeoutMs = 15000){
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeoutMs) {
+    const t = doc.getElementById("asof").textContent;
+    if (t && t.startsWith("Prices in Toman")) return t;
+    await sleep(50);
+  }
+  throw new Error("asof never updated: " + doc.getElementById("asof").textContent);
+}
+
+/* ---------- OLD run (vm) ---------- */
+const oldHtml = fs.readFileSync(ORIG, "utf-8");
+const oldJs = oldHtml.split("<script>\n")[1].split("\n</script>")[0];
+const doc1 = createDocument();
+setupStaticStubs(doc1);
+const sandbox = {
+  document: doc1,
+  localStorage: createLocalStorage(),
+  fetch: fixtureFetch,
+  navigator: {},
+  window: { addEventListener(){} },
+  setInterval: () => 0,
+  setTimeout,
+  console,
+};
+vm.createContext(sandbox);
+vm.runInContext(oldJs, sandbox);
+await waitAsof(doc1);
+const oldCap = capture(doc1);
+
+/* ---------- NEW run (ES modules) ---------- */
+const doc2 = createDocument();
+setupStaticStubs(doc2);
+globalThis.document = doc2;
+globalThis.localStorage = createLocalStorage();
+globalThis.fetch = fixtureFetch;
+await import("../src/main.js");
+await waitAsof(doc2);
+const newCap = capture(doc2);
+
+for (const k of Object.keys(oldCap)) compare("initial " + k, oldCap[k], newCap[k]);
+
+/* ---------- interaction 1: click day 5 ---------- */
+{
+  const c1 = doc1.getElementById("grid").querySelectorAll("[data-d]").find((c) => c.getAttribute("data-d") === "5");
+  const c2 = doc2.getElementById("grid").querySelectorAll("[data-d]").find((c) => c.getAttribute("data-d") === "5");
+  c1.click(); c2.click();
+  compare("click day 5: grid", doc1.getElementById("grid").innerHTML, doc2.getElementById("grid").innerHTML);
+  compare("click day 5: detail", doc1.getElementById("detail").innerHTML, doc2.getElementById("detail").innerHTML);
+  compare("click day 5: sel", sandbox.sel.jd, (await import("../src/state.js")).state.sel.jd);
+}
+
+/* ---------- interaction 2: go-to-date clamp (Bahman 31 -> 30) ---------- */
+{
+  for (const doc of [doc1, doc2]) {
+    doc.getElementById("goMonth").value = "11";
+    doc.getElementById("goYear").value = "1405";
+    doc.getElementById("goDay").value = "31";
+  }
+  sandbox.syncGo();
+  const { syncGo } = await import("../src/components/GoToDate.js");
+  syncGo();
+  compare("go-to-date Bahman: goDay options", doc1.getElementById("goDay").innerHTML, doc2.getElementById("goDay").innerHTML);
+  compare("go-to-date Bahman: goDay value", doc1.getElementById("goDay").value, doc2.getElementById("goDay").value);
+}
+
+/* ---------- interaction 3: remove Euro with ×, re-add from panel ---------- */
+{
+  const rm1 = doc1.getElementById("pgrid").querySelectorAll("[data-rm]").find((r) => r.getAttribute("data-rm") === "eur");
+  const rm2 = doc2.getElementById("pgrid").querySelectorAll("[data-rm]").find((r) => r.getAttribute("data-rm") === "eur");
+  rm1.click(); rm2.click();
+  compare("remove Euro: pgrid", doc1.getElementById("pgrid").innerHTML, doc2.getElementById("pgrid").innerHTML);
+  const add1 = doc1.getElementById("addPanel").querySelectorAll("[data-add]").find((a) => a.getAttribute("data-add") === "eur");
+  const add2 = doc2.getElementById("addPanel").querySelectorAll("[data-add]").find((a) => a.getAttribute("data-add") === "eur");
+  add1.click(); add2.click();
+  compare("re-add Euro: pgrid", doc1.getElementById("pgrid").innerHTML, doc2.getElementById("pgrid").innerHTML);
+}
+
+/* ---------- interaction 4: chart (fixture history, 5s delay) ---------- */
+{
+  const card1 = new StubEl(doc1, "");
+  card1.setAttribute("data-chart", "usd");
+  const card2 = new StubEl(doc2, "");
+  card2.setAttribute("data-chart", "usd");
+  sandbox.openChart("usd", card1);
+  const { openChart } = await import("../src/components/ChartModal.js");
+  openChart("usd", card2);
+  await sleep(6000);
+  // the chart SVG differs ONLY by the intentional fix-5 colors
+  // (#ff453a -> #b3261e, #30d158 -> #12805c); normalize them to compare
+  // geometry and data, then assert the new colors separately.
+  const newSvgNorm = doc2.getElementById("chartSvg").innerHTML
+    .replaceAll("#b3261e", "#ff453a").replaceAll("#12805c", "#30d158");
+  compare("chart: svg (geometry/data, colors normalized)", doc1.getElementById("chartSvg").innerHTML, newSvgNorm);
+  ok(doc2.getElementById("chartSvg").innerHTML.includes("#b3261e"), "chart: new line uses darker red #b3261e");
+  compare("chart: stats", doc1.getElementById("chartStats").innerHTML, doc2.getElementById("chartStats").innerHTML);
+  compare("chart: sel", doc1.getElementById("chartSel").innerHTML, doc2.getElementById("chartSel").innerHTML);
+  compare("chart: note", doc1.getElementById("chartNote").textContent, doc2.getElementById("chartNote").textContent);
+}
+
+console.log(`\nEQUIV: ${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);
