@@ -5,6 +5,7 @@ import { state } from "../state.js";
 import { $ } from "../lib/dom.js";
 import { fa } from "../lib/format.js";
 import { WEEK, MONTHS, GMONTH, GWEEK, EVENTS, HOLIDAYS, GEVENTS, EVENT_INFO } from "../data/calendar.js";
+import { OCC_DATED } from "../data/occasions.js";
 import { HMONTH, HEVENTS, toHijri } from "../lib/hijri.js";
 import { toGreg } from "../lib/jalaali.js";
 
@@ -21,6 +22,8 @@ export function renderDetail(){
   var hevs = HEVENTS[h.hm + "/" + h.hd] || [];
   hevs.forEach(function(e){ all.push({ t: e, tag: "قمری", cls: "q" }); });
   (GEVENTS[g.gm + "/" + g.gd] || []).forEach(function(e){ all.push({ t: e, tag: "جهانی", cls: "w" }); });
+  var dk = g.gy + "-" + String(g.gm).padStart(2, "0") + "-" + String(g.gd).padStart(2, "0");
+  (OCC_DATED[dk] || []).forEach(function(e){ all.push({ t: e[0], tag: e[1], cls: e[2] }); });
   if (all.length) {
     html += '<div class="ev">' + all.map(function(e){
       return '<div><span class="tag' + (e.cls ? " " + e.cls : "") + '">' + e.tag + '</span><span>' + e.t + '</span></div>';

@@ -1,10 +1,10 @@
 /* Rozaneh service worker — makes the app open offline after one online visit */
-var CACHE='rozaneh-v4';
+var CACHE='rozaneh-v5';
 var ASSETS=['./','index.html','styles.css','manifest.json','icon.svg',
   'src/main.js','src/state.js','src/assets.js',
   'src/lib/dom.js','src/lib/jalaali.js','src/lib/hijri.js','src/lib/format.js',
   'src/lib/history.js','src/lib/prices.js',
-  'src/data/calendar.js','src/data/quotes.js','src/data/assets.js',
+  'src/data/calendar.js','src/data/quotes.js','src/data/assets.js','src/data/occasions.js',
   'src/components/Hero.js','src/components/Calendar.js','src/components/DayDetail.js',
   'src/components/QuoteCard.js','src/components/GoToDate.js','src/components/Themes.js',
   'src/components/PriceGrid.js','src/components/AddPanel.js','src/components/Tabs.js',

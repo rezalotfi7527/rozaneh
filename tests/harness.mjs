@@ -119,7 +119,9 @@ renderToday();
 renderCal();
 {
   const grid = doc.getElementById("grid").innerHTML;
-  ok(grid.includes("cell today"), "today cell highlighted (cell also carries .sel)");
+  // "today" as a class, not the literal "cell today" (on Fridays the class
+  // is "cell fri today sel", so the substring check went stale on Fri 25 Dec)
+  ok(/class="[^"]*\btoday\b/.test(grid), "today cell highlighted (cell also carries .sel)");
   ok(grid.includes(`<span class="jd">${fa(state.todayJ.jd)}</span>`), "today cell shows today's Jalali day");
   eq(doc.getElementById("heroMonth").textContent, MONTHS[state.view.jm - 1] + " " + fa(state.view.jy), "hero month caption");
   // detail shows TODAY's Hijri date (computed from the real current date,
@@ -293,6 +295,38 @@ renderCal();
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf-8");
   ok(html.includes('aria-controls="panelCal"') && html.includes('role="tabpanel"'), "tabs/panels carry aria wiring in the shell");
   ok(!html.includes("data:image"), "shell has no embedded images (they live in src/assets.js)");
+}
+
+/* ---------- 12. Occasions dataset (sourced from time.ir, 2026-12-25) ---------- */
+{
+  const { OCC_JALALI, OCC_HIJRI, OCC_GREG, OCC_DATED } = await import("../src/data/occasions.js");
+  const detailFor = (jy, jm, jd) => { state.sel = { jy, jm, jd }; renderCal(); return doc.getElementById("detail").innerHTML; };
+  // Christmas — the complaint that started this work — renders with the جهانی tag
+  const xmas = detailFor(1405, 10, 4); // 25 Dec 2026
+  ok(xmas.includes("جشن کریسمس"), "detail shows Christmas (جشن کریسمس) on 25 Dec 2026");
+  ok(xmas.includes("جهانی"), "Christmas carries the جهانی tag");
+  // Nowruz (holiday tag) and Valentine's Day
+  const nowruz = detailFor(1405, 1, 1); // 21 Mar 2026
+  ok(nowruz.includes("جشن نوروز"), "detail shows Nowruz on 1 Farvardin");
+  ok(nowruz.includes("تعطیل"), "Nowruz carries the تعطیل tag");
+  ok(detailFor(1405, 11, 25).includes("جشن ولنتاین"), "detail shows Valentine's Day on 14 Feb 2027");
+  // movable (dated) occasions: Chaharshanbe Suri and Easter
+  ok(detailFor(1405, 12, 25).includes("چهارشنبه‌سوری"), "detail shows Chaharshanbe Suri on 25 Esfand 1405 (16 Mar 2027)");
+  ok(detailFor(1405, 1, 16).includes("عید پاک"), "detail shows Easter (عید پاک) on 5 Apr 2026");
+  // dataset-level checks
+  ok((OCC_GREG["12/25"] || []).includes("جشن کریسمس"), "dataset: Christmas on 12/25");
+  ok((OCC_GREG["1/1"] || []).includes("جشن آغاز سال نو میلادی"), "dataset: New Year's Day on 1/1");
+  ok((OCC_JALALI["7/26"] || []).includes("روز تربیت بدنی و ورزش"), "dataset: Physical Education Day on 26 Mehr (7/26)");
+  ok(!OCC_JALALI["7/24"], "dataset: no (wrong) Physical Education Day on 24 Mehr");
+  ok((OCC_HIJRI["9/1"] || []).includes("آغاز ماه مبارک رمضان"), "dataset: Ramadan start kept");
+  // no US holidays (scope correction 2026-12-25): scan every entry
+  const allTitles = [...Object.values(OCC_JALALI), ...Object.values(OCC_HIJRI), ...Object.values(OCC_GREG)].flat()
+    .concat(Object.values(OCC_DATED).flat().map((e) => e[0]));
+  const usWords = ["شکرگزاری", "هالووین", "استقلال آمریکا", "یادبود", "کلمبوس", "کهنه‌سربازان", "رئیس‌جمهور", "مارتین لوتر", "کارگر آمریکا"];
+  ok(!usWords.some((w) => allTitles.some((t) => t.includes(w))), "dataset: no US holidays");
+  // restore today's selection
+  state.sel = { jy: state.todayJ.jy, jm: state.todayJ.jm, jd: state.todayJ.jd };
+  renderCal();
 }
 
 console.log(`\nHARNESS: ${pass} passed, ${fail} failed`);

@@ -52,6 +52,17 @@ function compare(name, a, b){
     console.log("  NEW:", JSON.stringify(b)?.slice(0, 400));
   }
 }
+/* The occasions dataset was rebuilt 2026-12-25 from time.ir (see
+   scripts/gen-occasions.mjs): many more events than the old hand-written
+   lists, so the grid's event dots and the detail's event block differ by
+   design. Normalize those parts out before comparing, and assert the new
+   events separately below. */
+// detail HTML = date lines + event block (or "no events" note): keep only
+// the date lines, which must be identical.
+function stripEvents(html){ return html.split('<div class="ev">')[0].split('<div class="noev">')[0]; }
+// grid cells carry a visible or hidden event dot: collapse both to one form.
+function normGrid(html){ return html.replace(/<span class="dot"[^>]*><\/span>/g, '<span class="dot"></span>'); }
+function countDots(html){ return (html.match(/<span class="dot"><\/span>/g) || []).length; }
 
 function capture(doc){
   const g = (id) => doc.getElementById(id);
@@ -122,18 +133,33 @@ for (const k of Object.keys(oldCap)) {
   // alternating, no proverbs) — the text differs by design, like the chart
   // colors below; assert it renders instead of comparing it.
   if (k === "quoteText" || k === "quoteWho") continue;
+  // the occasions dataset was rebuilt 2026-12-25 from time.ir — the grid
+  // dots and the detail's event block differ by design; compare the
+  // event-independent parts (see stripEvents/normGrid above).
+  if (k === "grid") { compare("initial grid (event dots normalized)", normGrid(oldCap[k]), normGrid(newCap[k])); continue; }
+  if (k === "detail") { compare("initial detail (events stripped)", stripEvents(oldCap[k]), stripEvents(newCap[k])); continue; }
   compare("initial " + k, oldCap[k], newCap[k]);
 }
 ok(newCap.quoteText.length > 10, "new daily quote renders");
 ok(newCap.quoteWho.length > 0, "new daily quote has an author");
+// the new dataset must contain Christmas, which the old hand-written lists
+// were missing entirely (render-level check lives in the harness, section
+// 12, since the equiv run's "today" depends on the VM clock).
+const { OCC_GREG } = await import("../src/data/occasions.js");
+ok((OCC_GREG["12/25"] || []).includes("جشن کریسمس"), "dataset: Christmas (جشن کریسمس) on 12/25");
+ok((OCC_GREG["1/1"] || []).includes("جشن آغاز سال نو میلادی"), "dataset: New Year's Day on 1/1");
+ok(countDots(newCap.grid) > countDots(oldCap.grid), "new grid has more event dots than old (" + countDots(newCap.grid) + " vs " + countDots(oldCap.grid) + ")");
 
 /* ---------- interaction 1: click day 5 ---------- */
 {
   const c1 = doc1.getElementById("grid").querySelectorAll("[data-d]").find((c) => c.getAttribute("data-d") === "5");
   const c2 = doc2.getElementById("grid").querySelectorAll("[data-d]").find((c) => c.getAttribute("data-d") === "5");
   c1.click(); c2.click();
-  compare("click day 5: grid", doc1.getElementById("grid").innerHTML, doc2.getElementById("grid").innerHTML);
-  compare("click day 5: detail", doc1.getElementById("detail").innerHTML, doc2.getElementById("detail").innerHTML);
+  compare("click day 5: grid (event dots normalized)", normGrid(doc1.getElementById("grid").innerHTML), normGrid(doc2.getElementById("grid").innerHTML));
+  compare("click day 5: detail (events stripped)", stripEvents(doc1.getElementById("detail").innerHTML), stripEvents(doc2.getElementById("detail").innerHTML));
+  // day 5 of Dey 1405: the new dataset adds the Bam earthquake (from
+  // time.ir); the old list only had the safety day.
+  ok(doc2.getElementById("detail").innerHTML.includes("بم"), "day 5 detail shows the Bam earthquake (زلزلهٔ بم) from time.ir");
   compare("click day 5: sel", sandbox.sel.jd, (await import("../src/state.js")).state.sel.jd);
 }
 
