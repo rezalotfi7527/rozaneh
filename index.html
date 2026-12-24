@@ -17,9 +17,12 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="tabs" role="tablist">
-    <button id="tabCal" class="on" role="tab" aria-selected="true" aria-controls="panelCal">تقویم</button>
-    <button id="tabPrice" role="tab" aria-selected="false" aria-controls="panelPrice">جیب خالی</button>
+  <div class="topbar">
+    <div class="tabs" role="tablist">
+      <button id="tabCal" class="on" role="tab" aria-selected="true" aria-controls="panelCal">تقویم</button>
+      <button id="tabPrice" role="tab" aria-selected="false" aria-controls="panelPrice">جیب خالی</button>
+    </div>
+    <button id="gearBtn" class="gearbtn" aria-label="تنظیمات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   </div>
 
   <!-- ===== Calendar ===== -->
@@ -56,6 +59,13 @@
       <p id="quoteText"></p>
       <div class="who" id="quoteWho"></div>
     </div>
+  </section>
+
+  <!-- ===== Settings ===== -->
+  <section id="panelSet" class="panel" role="tabpanel" aria-labelledby="gearBtn">
+    <button class="backbtn" id="backCal">› برگرد به تقویم</button>
+    <div class="settitle">تنظیمات</div>
+    <div class="setsub">رفتن به تاریخ و تم‌ها این‌جا هستن.</div>
 
     <div class="card goto">
       <div class="t">رفتن به تاریخ</div>

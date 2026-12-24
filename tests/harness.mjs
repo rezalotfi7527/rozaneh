@@ -38,7 +38,7 @@ const { fillGo, syncGo } = await import("../src/components/GoToDate.js");
 const { markTheme, initThemes } = await import("../src/components/Themes.js");
 const { renderPrices } = await import("../src/components/PriceGrid.js");
 const { renderAdd } = await import("../src/components/AddPanel.js");
-const { setTab } = await import("../src/components/Tabs.js");
+const { setTab, openSettings } = await import("../src/components/Tabs.js");
 const { initConverter, renderConv } = await import("../src/components/Converter.js");
 const { fetchHist } = await import("../src/lib/history.js");
 const { applyLive, refreshPrices } = await import("../src/lib/prices.js");
@@ -70,23 +70,39 @@ const { openChart, showSel, closeChart, initChartModal } = await import("../src/
   eq(`${h3.hy}-${h3.hm}-${h3.hd}`, "1447-10-1", "toHijri 2026-03-20 = 1 Shawwal 1447 (Eid al-Fitr)");
 }
 
-/* ---------- 3. Quotes: exact list, order and counts ---------- */
+/* ---------- 3. Quotes: 65 poems + 65 sayings, strictly alternating ----------
+   Rebuilt 2026-12-24 at the user's request: Hafez no longer dominates, no
+   proverbs, every saying carries a real person's name and is not short, and
+   poem/saying alternate every other day (even index = poem, odd = saying). */
 {
   eq(QUOTES.length, 130, "quote list has 130 entries");
   const counts = {};
   QUOTES.forEach(([, a]) => { counts[a] = (counts[a] || 0) + 1; });
-  eq(counts["حافظ"], 45, "45 Hafez");
-  eq(counts["سعدی"], 33, "33 Saadi");
-  eq(counts["مولوی"], 22, "22 Molavi");
-  eq(counts["فردوسی"], 7, "7 Ferdowsi");
+  eq(counts["حافظ"], 20, "20 Hafez (was 45)");
+  eq(counts["سعدی"], 22, "22 Saadi (18 verse + 4 Golestan prose)");
+  eq(counts["مولوی"], 13, "13 Molavi");
+  eq(counts["فردوسی"], 8, "8 Ferdowsi");
   eq(counts["خیام"], 5, "5 Khayyam");
   eq(counts["بیدل دهلوی"], 1, "1 Bidel");
-  const prose = QUOTES.length - (45 + 33 + 22 + 7 + 5 + 1);
-  eq(prose, 17, "17 prose sayings/proverbs");
-  eq(QUOTES[0][0], "تا مرد سخن نگفته باشد\nعیب و هنرش نهفته باشد", "first quote unchanged");
-  eq(QUOTES[0][1], "سعدی", "first quote author unchanged");
-  eq(QUOTES[129][1], "حافظ", "last quote author unchanged");
-  ok(QUOTES.some(([t]) => t.includes("بهترین زمان برای کاشتن درخت")), "glued proverb entry present");
+  const poets = new Set(["حافظ", "سعدی", "مولوی", "فردوسی", "خیام", "بیدل دهلوی"]);
+  const golestan = ["منت خدای", "هر نفسی که فرو", "دو کس رنج", "هر که با بدان"];
+  const isPoem = ([t, a]) => poets.has(a) && !golestan.some((g) => t.includes(g));
+  const badAlt = QUOTES.filter((q, i) => (i % 2 === 0) !== isPoem(q));
+  eq(badAlt.length, 0, "strict poem/saying alternation by index parity");
+  const nPoems = QUOTES.filter((q, i) => i % 2 === 0).length;
+  eq(nPoems, 65, "65 poems");
+  eq(130 - nPoems, 65, "65 sayings");
+  ok(!QUOTES.some(([t, a]) => t.includes("ضرب") || a === "سخن بزرگان" || a === "ضرب‌المثل" || a === "ضرب‌المثل چینی"), "no proverbs, no generic attributions");
+  ok(QUOTES.filter((q, i) => i % 2 === 1).every(([, a]) => !!a), "every saying carries a person's name");
+  ok(QUOTES.filter((q, i) => i % 2 === 1).every(([t]) => t.length >= 25), "no short sayings");
+  eq(QUOTES[98][1], "سعدی", "Dec 24 (idx 98) is Saadi, not Hafez");
+  ok(QUOTES[98][0].startsWith("بنی‌آدم اعضای یک پیکرند"), "Dec 24 poem is بنی‌آدم");
+  eq(QUOTES[99][1], "پائولو کوئیلو", "Dec 25 (idx 99) is a Coelho saying");
+  const hIdx = QUOTES.map((q, i) => (q[1] === "حافظ" ? i : -1)).filter((i) => i >= 0);
+  let minGap = 99;
+  for (let k = 1; k < hIdx.length; k++) minGap = Math.min(minGap, hIdx[k] - hIdx[k - 1]);
+  ok(minGap >= 6, "Hafez poems are at least 6 days apart", "min gap " + minGap);
+  ok(!QUOTES.some(([t]) => t.includes("بهترین زمان برای کاشتن درخت")), "the tree-planting proverb is gone");
 }
 
 /* ---------- 4. faToLat ---------- */
@@ -106,7 +122,12 @@ renderCal();
   ok(grid.includes("cell today"), "today cell highlighted (cell also carries .sel)");
   ok(grid.includes(`<span class="jd">${fa(state.todayJ.jd)}</span>`), "today cell shows today's Jalali day");
   eq(doc.getElementById("heroMonth").textContent, MONTHS[state.view.jm - 1] + " " + fa(state.view.jy), "hero month caption");
-  ok(doc.getElementById("detail").innerHTML.includes("۱۳ رجب ۱۴۴۸ قمری"), "detail shows Hijri date 13 Rajab 1448");
+  // detail shows TODAY's Hijri date (computed from the real current date,
+  // not hard-coded: the old "13 Rajab" assertion went stale on Dec 24)
+  const { HMONTH } = await import("../src/lib/hijri.js");
+  const todayH = toHijri(state.now.getFullYear(), state.now.getMonth() + 1, state.now.getDate());
+  const todayHijriStr = fa(todayH.hd) + " " + HMONTH[todayH.hm - 1] + " " + fa(todayH.hy) + " قمری";
+  ok(doc.getElementById("detail").innerHTML.includes(todayHijriStr), "detail shows today's Hijri date", todayHijriStr);
   ok(doc.getElementById("quoteText").textContent.length > 10, "daily quote rendered");
   // click a day cell -> selection changes and detail follows
   const cells = doc.getElementById("grid").querySelectorAll("[data-d]");
@@ -233,6 +254,15 @@ renderCal();
   ok(doc.getElementById("panelPrice").classList.contains("on"), "prices panel shown");
   setTab(false);
   eq(doc.getElementById("tabCal").getAttribute("aria-selected"), "true", "calendar tab aria-selected=true again");
+  // settings panel: gear opens it, back returns to calendar
+  openSettings();
+  ok(doc.getElementById("panelSet").classList.contains("on"), "settings panel shown after gear");
+  ok(!doc.getElementById("panelCal").classList.contains("on"), "calendar panel hidden in settings");
+  ok(!doc.getElementById("panelPrice").classList.contains("on"), "prices panel hidden in settings");
+  eq(doc.getElementById("tabCal").getAttribute("aria-selected"), "false", "no tab selected while in settings");
+  setTab(false);
+  ok(!doc.getElementById("panelSet").classList.contains("on"), "settings panel hidden after back to calendar");
+  ok(doc.getElementById("panelCal").classList.contains("on"), "calendar panel shown again");
   markTheme();
   const autoBtn = doc.getElementById("themeRow").children.find((b) => b.getAttribute("data-theme") === "auto");
   eq(autoBtn.getAttribute("aria-pressed"), "true", "auto theme button aria-pressed=true");

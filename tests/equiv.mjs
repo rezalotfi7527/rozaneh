@@ -117,7 +117,15 @@ await import("../src/main.js");
 await waitAsof(doc2);
 const newCap = capture(doc2);
 
-for (const k of Object.keys(oldCap)) compare("initial " + k, oldCap[k], newCap[k]);
+for (const k of Object.keys(oldCap)) {
+  // the daily-quote list was rebuilt 2026-12-24 (65 poems + 65 sayings,
+  // alternating, no proverbs) — the text differs by design, like the chart
+  // colors below; assert it renders instead of comparing it.
+  if (k === "quoteText" || k === "quoteWho") continue;
+  compare("initial " + k, oldCap[k], newCap[k]);
+}
+ok(newCap.quoteText.length > 10, "new daily quote renders");
+ok(newCap.quoteWho.length > 0, "new daily quote has an author");
 
 /* ---------- interaction 1: click day 5 ---------- */
 {
