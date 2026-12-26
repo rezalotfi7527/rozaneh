@@ -329,14 +329,20 @@ renderCal();
   renderCal();
 }
 
-/* ---------- 13. Weather in the todaybar (left, opposite the date), 5 biggest cities per province, tappable city picker (2026-12-26) ----------
+/* ---------- 13. Weather in the todaybar (left, opposite the date), 31 provincial capitals + Golestan's 4 counties, tappable city picker (2026-12-26) ----------
    Weather sits in the todaybar on the left, opposite the date on the
    right; the whole-theme rain/snow/cloud effects are gone entirely — the
    theme never changes with the weather. City picker: one optgroup per
-   province (31 groups, 5 biggest cities each, Tehran first, provinces in
-   Persian alphabetical order, biggest city first inside each group). The
-   city <select> is a 44px pill with a dark chevron, so a finger tap
-   opens the city picker and never the forecast modal. */
+   province (31 groups; Golestan holds its capital + 4 counties, every
+   other group holds its single capital; Tehran first, provinces in
+   Persian alphabetical order). The counties were deleted at Reza's
+   request (2026-12-26), and Golestan's 4 were returned at his request
+   the same day («گلستان برگردون فقط» — Golestan only). The city <select> is a 44px pill with
+   a dark chevron, so a finger tap opens the city picker and never the
+   forecast modal. LEFT PINNING: the wx block's width is set by its
+   widest child (the AQI line), so the row and the AQI pack to the
+   physical LEFT (flex-end in RTL) — the row never moves when the AQI
+   text length changes from city to city. */
 {
   const { wmoToFa, aqiLabel, CITIES, renderWeather, initWeather } = await import("../src/lib/weather.js");
   eq(wmoToFa(0)[0], "آفتابی", "wmo 0 = آفتابی");
@@ -351,44 +357,46 @@ renderCal();
   eq(wmoToFa(45)[1], "cloudy", "wmo 45 state cloudy");
   eq(aqiLabel(30)[0], "خوب", "AQI 30 = خوب");
   eq(aqiLabel(160)[0], "ناسالم", "AQI 160 = ناسالم");
-  // the 5-biggest-per-province list, in CITIES order
+  // the capitals-only list, in CITIES order
   const PROV_ORDER = ["تهران", "آذربایجان شرقی", "آذربایجان غربی", "اردبیل", "اصفهان", "البرز", "ایلام", "بوشهر", "چهارمحال و بختیاری", "خراسان جنوبی", "خراسان رضوی", "خراسان شمالی", "خوزستان", "زنجان", "سمنان", "سیستان و بلوچستان", "فارس", "قزوین", "قم", "کردستان", "کرمان", "کرمانشاه", "کهگیلویه و بویراحمد", "گلستان", "گیلان", "لرستان", "مازندران", "مرکزی", "هرمزگان", "همدان", "یزد"];
   const EXPECTED = {
-    "تهران": ["تهران", "اسلامشهر", "شهریار", "شهر قدس", "ملارد"],
-    "آذربایجان شرقی": ["تبریز", "مراغه", "مرند", "میانه", "اهر"],
-    "آذربایجان غربی": ["ارومیه", "خوی", "بوکان", "مهاباد", "میاندوآب"],
-    "اردبیل": ["اردبیل", "مشگین‌شهر", "خلخال", "گرمی", "پارس‌آباد"],
-    "اصفهان": ["اصفهان", "کاشان", "خمینی‌شهر", "نجف‌آباد", "شاهین‌شهر"],
-    "البرز": ["کرج", "فردیس", "نظرآباد", "محمدشهر", "ماهدشت"],
-    "ایلام": ["ایلام", "دهلران", "ایوان", "مهران", "دره‌شهر"],
-    "بوشهر": ["بوشهر", "برازجان", "گناوه", "کنگان", "خورموج"],
-    "چهارمحال و بختیاری": ["شهرکرد", "بروجن", "فارسان", "فرخ‌شهر", "لردگان"],
-    "خراسان جنوبی": ["بیرجند", "قائن", "طبس", "فردوس", "نهبندان"],
-    "خراسان رضوی": ["مشهد", "نیشابور", "سبزوار", "تربت حیدریه", "کاشمر"],
-    "خراسان شمالی": ["بجنورد", "شیروان", "اسفراین", "آشخانه", "جاجرم"],
-    "خوزستان": ["اهواز", "دزفول", "آبادان", "اندیمشک", "خرمشهر"],
-    "زنجان": ["زنجان", "ابهر", "خرمدره", "قیدار", "هیدج"],
-    "سمنان": ["سمنان", "شاهرود", "دامغان", "گرمسار", "مهدی‌شهر"],
-    "سیستان و بلوچستان": ["زاهدان", "زابل", "ایرانشهر", "چابهار", "سراوان"],
-    "فارس": ["شیراز", "مرودشت", "جهرم", "فسا", "کازرون"],
-    "قزوین": ["قزوین", "الوند", "تاکستان", "محمدیه", "آبیک"],
-    "قم": ["قم", "قنوات", "جعفریه", "کهک", "دستجرد"],
-    "کردستان": ["سنندج", "سقز", "مریوان", "بانه", "قروه"],
-    "کرمان": ["کرمان", "سیرجان", "رفسنجان", "جیرفت", "بم"],
-    "کرمانشاه": ["کرمانشاه", "اسلام‌آباد غرب", "کنگاور", "سرپل ذهاب", "هرسین"],
-    "کهگیلویه و بویراحمد": ["یاسوج", "دوگنبدان", "دهدشت", "لیکک", "چرام"],
+    "تهران": ["تهران"],
+    "آذربایجان شرقی": ["تبریز"],
+    "آذربایجان غربی": ["ارومیه"],
+    "اردبیل": ["اردبیل"],
+    "اصفهان": ["اصفهان"],
+    "البرز": ["کرج"],
+    "ایلام": ["ایلام"],
+    "بوشهر": ["بوشهر"],
+    "چهارمحال و بختیاری": ["شهرکرد"],
+    "خراسان جنوبی": ["بیرجند"],
+    "خراسان رضوی": ["مشهد"],
+    "خراسان شمالی": ["بجنورد"],
+    "خوزستان": ["اهواز"],
+    "زنجان": ["زنجان"],
+    "سمنان": ["سمنان"],
+    "سیستان و بلوچستان": ["زاهدان"],
+    "فارس": ["شیراز"],
+    "قزوین": ["قزوین"],
+    "قم": ["قم"],
+    "کردستان": ["سنندج"],
+    "کرمان": ["کرمان"],
+    "کرمانشاه": ["کرمانشاه"],
+    "کهگیلویه و بویراحمد": ["یاسوج"],
     "گلستان": ["گرگان", "گنبد کاووس", "بندر ترکمن", "علی‌آباد کتول", "آزادشهر"],
-    "گیلان": ["رشت", "بندرانزلی", "لاهیجان", "لنگرود", "تالش"],
-    "لرستان": ["خرم‌آباد", "بروجرد", "دورود", "الیگودرز", "کوهدشت"],
-    "مازندران": ["ساری", "آمل", "بابل", "قائم‌شهر", "بهشهر"],
-    "مرکزی": ["اراک", "ساوه", "خمین", "محلات", "دلیجان"],
-    "هرمزگان": ["بندرعباس", "میناب", "بندر لنگه", "قشم", "کیش"],
-    "همدان": ["همدان", "ملایر", "نهاوند", "اسدآباد", "تویسرکان"],
-    "یزد": ["یزد", "میبد", "اردکان", "بافق", "مهریز"]
+    "گیلان": ["رشت"],
+    "لرستان": ["خرم‌آباد"],
+    "مازندران": ["ساری"],
+    "مرکزی": ["اراک"],
+    "هرمزگان": ["بندرعباس"],
+    "همدان": ["همدان"],
+    "یزد": ["یزد"]
   };
   eq(CITIES[0].name, "تهران", "default city is Tehran");
-  eq(CITIES.length, 155, "155 cities in total (5 per province)");
+  eq(CITIES.length, 35, "35 cities in total (31 capitals + Golestan's 4 counties)");
   eq(CITIES.filter((c) => c.cap).length, 31, "31 provincial capitals");
+  ok(CITIES.every((c) => c.cap || (c.prov === "گلستان" && ["گنبد کاووس", "بندر ترکمن", "علی‌آباد کتول", "آزادشهر"].includes(c.name))),
+    "every entry is a capital or one of Golestan's 4 returned counties");
   eq(new Set(CITIES.map((c) => c.prov)).size, 31, "31 provinces");
   eq(JSON.stringify([...new Set(CITIES.map((c) => c.prov))]), JSON.stringify(PROV_ORDER),
     "province groups in order (Tehran first, then alphabetical)");
@@ -409,16 +417,37 @@ renderCal();
   ok(sortedProperly(PROV_ORDER.slice(1)), "province names after Tehran in proper Persian alphabetical order");
   for (const prov of PROV_ORDER) {
     const group = CITIES.filter((c) => c.prov === prov).map((c) => c.name);
-    eq(group.length, 5, prov + " has exactly 5 cities");
-    eq(JSON.stringify(group), JSON.stringify(EXPECTED[prov]), prov + " lists its 5 biggest cities, biggest first");
+    const expectedLen = prov === "گلستان" ? 5 : 1;
+    eq(group.length, expectedLen, prov + " has exactly " + expectedLen + " city/cities");
+    eq(JSON.stringify(group), JSON.stringify(EXPECTED[prov]), prov + " lists its capital (Golestan: + 4 counties)");
     const cap = CITIES.find((c) => c.prov === prov && c.cap);
     ok(!!cap, prov + " has a capital");
     eq(group[0], cap.name, "capital is first in " + prov);
   }
-  ok(CITIES.some((c) => c.name === "کاشان"), "Kashan is in the list");
   ok(CITIES.some((c) => c.name === "زاهدان"), "Zahedan is in the list");
-  ok(CITIES.some((c) => c.name === "قائن"), "Qaen is in the list");
-  ok(CITIES.some((c) => c.name === "چابهار"), "Chabahar is in the list");
+  ok(CITIES.some((c) => c.name === "قم"), "Qom is in the list");
+  ok(CITIES.some((c) => c.name === "تبریز"), "Tabriz is in the list");
+  // Golestan's 4 counties are back (returned at Reza's request, 2026-12-26),
+  // with the exact coordinates from the live v12 file — and no cap field
+  const GOLESTAN_COUNTIES = [
+    { name: "گنبد کاووس", lat: 37.25, lon: 55.1672 },
+    { name: "بندر ترکمن", lat: 36.7763, lon: 53.9432 },
+    { name: "علی‌آباد کتول", lat: 36.94, lon: 54.7672 },
+    { name: "آزادشهر", lat: 37.0864, lon: 55.1722 },
+  ];
+  for (const gc of GOLESTAN_COUNTIES) {
+    const found = CITIES.find((c) => c.name === gc.name);
+    ok(!!found, gc.name + " (Golestan county) is in the list");
+    eq(found.lat, gc.lat, gc.name + " latitude");
+    eq(found.lon, gc.lon, gc.name + " longitude");
+    eq(found.prov, "گلستان", gc.name + " is in Golestan");
+    ok(!found.cap, gc.name + " has no cap field (only capitals carry cap: true)");
+  }
+  // the other counties are still gone (deleted at Reza's request, 2026-12-26)
+  ok(!CITIES.some((c) => c.name === "کاشان"), "Kashan (a county) is gone from the list");
+  ok(!CITIES.some((c) => c.name === "خمینی‌شهر"), "Khomeyni Shahr (a county) is gone from the list");
+  ok(!CITIES.some((c) => c.name === "قائن"), "Qaen (a county) is gone from the list");
+  ok(!CITIES.some((c) => c.name === "چابهار"), "Chabahar (a county) is gone from the list");
   ok(CITIES.every((c) => c.lat >= 25 && c.lat <= 40 && c.lon >= 44 && c.lon <= 64),
     "every city inside Iran bounds (lat 25-40, lon 44-64)");
   renderWeather({ temp: 7, code: 45, aqi: 160, city: "تهران" });
@@ -430,7 +459,8 @@ renderCal();
   renderWeather({ temp: 2, code: 71, aqi: 40, city: "مشهد" });
   ok(!["sunny", "cloudy", "rainy", "snowy"].some((s) => doc.body.classList.contains(s)),
     "renderWeather sets no body state class anymore");
-  // city picker: exactly 31 province optgroups, 5 cities each, in order
+  // city picker: exactly 31 province optgroups; Golestan has 5 options
+  // (capital + 4 counties), every other province 1 (its capital), in order
   const realFetch13 = globalThis.fetch;
   globalThis.fetch = async (url) => {
     if (String(url).includes("air-quality")) return { ok: true, json: async () => ({ current: { us_aqi: 124 } }) };
@@ -448,14 +478,15 @@ renderCal();
     const labels = [...selHtml.matchAll(/<optgroup label="([^"]+)">/g)].map((m) => m[1]);
     eq(JSON.stringify(labels), JSON.stringify(PROV_ORDER), "optgroup labels are the 31 province names in order");
     const names = (s) => [...s.matchAll(/value="([^"]+)"/g)].map((m) => m[1]);
-    eq(names(selHtml).length, 155, "155 options in total");
+    eq(names(selHtml).length, 35, "35 options in total");
     eq(names(selHtml)[0], "تهران", "Tehran is the first option overall");
     for (const prov of PROV_ORDER) {
       const open = selHtml.indexOf('<optgroup label="' + prov + '">');
       ok(open !== -1, "optgroup present for " + prov);
       const inner = selHtml.slice(open, selHtml.indexOf("</optgroup>", open));
-      eq(names(inner).length, 5, prov + " optgroup has 5 options");
-      eq(JSON.stringify(names(inner)), JSON.stringify(EXPECTED[prov]), prov + " optgroup lists its 5 cities in order");
+      const expectedLen = prov === "گلستان" ? 5 : 1;
+      eq(names(inner).length, expectedLen, prov + " optgroup has " + expectedLen + " option(s)");
+      eq(JSON.stringify(names(inner)), JSON.stringify(EXPECTED[prov]), prov + " optgroup lists its capital (Golestan: + 4 counties)");
     }
     ok(!selHtml.includes("⌄"), "no fake chevron in any option label");
   } finally {
@@ -501,15 +532,56 @@ renderCal();
   ok(!html.includes('today-left'), "today-left wrapper removed");
   ok(!html.includes('id="goToday"'), "todaybar امروز button removed");
   ok(html.includes('id="goToday2"'), "go-to-date card امروز button still present");
-  ok(css.includes(".todaybar .wx{color:var(--ink)"), "todaybar weather uses dark ink text");
   const wxRuleStart = css.indexOf(".todaybar .wx{");
   const wxRule = wxRuleStart === -1 ? "" : css.slice(wxRuleStart, css.indexOf("}", wxRuleStart));
   ok(wxRuleStart !== -1, "todaybar weather rule exists");
+  ok(wxRule.includes("color:var(--ink)"), "todaybar weather uses dark ink text");
   ok(!wxRule.includes("text-shadow"), "todaybar weather has no text-shadow");
   ok(!wxRule.includes("color:#fff"), "todaybar weather has no white text");
   ok(!wxRule.includes("position:absolute"), "todaybar weather is in normal flow, not overlaid");
-  ok(css.includes(".todaybar .wx-row{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700"), "todaybar weather row is 14px/700");
+  ok(css.includes(".todaybar .wx-row{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:14px;font-weight:700"), "todaybar weather row is 14px/700 and packs its items to the physical left");
+  // LEFT PINNING: the wx block is a column flex whose children pack to the
+  // physical LEFT (flex-end in RTL — never flex-start, the physical right),
+  // so the row sits at the same left edge whether the AQI text is long
+  // (Tehran: «هوا ناسالم برای گروه‌های حساس») or short (Qom: «هوا متوسط»);
+  // the AQI pill starts at that same left edge and extends rightward, and
+  // no width rule lets it stretch the row's position
+  const wxRuleStart2 = css.indexOf(".todaybar .wx{");
+  const wxRule2 = wxRuleStart2 === -1 ? "" : css.slice(wxRuleStart2, css.indexOf("}", wxRuleStart2));
+  ok(wxRule2.includes("display:flex"), "wx block is a flex container");
+  ok(wxRule2.includes("flex-direction:column"), "wx block stacks row over AQI");
+  ok(wxRule2.includes("align-items:flex-end"), "wx block packs its children to the physical left");
+  ok(!wxRule2.includes("flex-start"), "wx block packs nothing to the RTL start (physical right)");
+  ok(!wxRule2.includes("width:"), "wx block has no width rule — its left edge is the todaybar's left edge");
+  const rowRuleStart = css.indexOf(".todaybar .wx-row{");
+  const rowRule = rowRuleStart === -1 ? "" : css.slice(rowRuleStart, css.indexOf("}", rowRuleStart));
+  ok(rowRule.includes("justify-content:flex-end"), "wx row packs temp/condition/city to the physical left");
+  ok(!rowRule.includes("justify-content:flex-start"), "wx row packs nothing to the RTL start (physical right)");
+  const aqiRuleStart = css.indexOf(".todaybar .wx-aqi{");
+  const aqiRule = aqiRuleStart === -1 ? "" : css.slice(aqiRuleStart, css.indexOf("}", aqiRuleStart));
+  ok(!aqiRule.includes("width:"), "AQI pill has no width rule — it cannot stretch the row's position");
+  ok(!aqiRule.includes("margin-left:auto"), "AQI pill has no auto margin pushing it right");
   ok(css.includes(".todaybar .wx-row select{font-family:Vazirmatn,system-ui,sans-serif;font-size:14px"), "todaybar city select uses Vazirmatn explicitly");
+  // BLACK SELECT FIX (2026-12-26): the closed select rendered as a solid
+  // black pill with white text on Reza's Android even though the CSS said
+  // light tint — his phone is in system dark mode and the old
+  // <meta name="color-scheme" content="light dark"> let the browser draw
+  // native form controls dark. The app never follows system dark (its dark
+  // theme is only the force-dark class), so the page must declare light
+  // only. The select's fill is also a separate background-color now, so
+  // the fill cannot be dropped together with the chevron image.
+  const rootRule = css.slice(css.indexOf(":root{"), css.indexOf("}", css.indexOf(":root{")));
+  ok(rootRule.includes("color-scheme:light"), ":root declares color-scheme: light for native controls");
+  ok(html.includes('<meta name="color-scheme" content="light">'), "meta color-scheme is light only");
+  ok(!html.includes('content="light dark"'), "no 'light dark' color-scheme meta left");
+  ok(selRule[1].includes("background-color:rgba(23,32,43,.08)"), "city select has its own explicit light background-color");
+  ok(selRule[1].includes('background-image:url("data:image/svg+xml'), "city select chevron is a separate background-image");
+  ok(selRule[1].includes("background-repeat:no-repeat"), "city select chevron does not repeat");
+  ok(selRule[1].includes("background-position:left 10px center"), "city select chevron sits at the left");
+  ok(selRule[1].includes("background-size:12px"), "city select chevron is 12px");
+  ok(!/background:rgba/.test(selRule[1]), "city select has no background shorthand left (fill cannot be dropped with the image)");
+  ok(css.includes("html.force-dark{color-scheme:dark"), "force-dark keeps dark native controls for the app's own dark theme");
+  ok(css.includes("html.force-dark .todaybar .wx-row select{background-color:rgba(255,255,255,.14)"), "force-dark select override still lightens the pill");
   ok(css.includes("font-size:12px;font-weight:700;color:#d33a2c"), "AQI pill stays 12px");
   ok(!css.includes(".hero .wx"), "no hero weather rules left in CSS");
   ok(!css.includes(".wxfx"), "no .wxfx rules left in CSS");

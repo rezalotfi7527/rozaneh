@@ -1,4 +1,5 @@
 :root{
+  color-scheme:light;
   --bg:#f4f6f8; --card:#ffffff; --ink:#17202b; --muted:#6b7684; --line:#e5e9ee;
   --accent:#0e7c66; --red:#d33a2c; --green:#12805c; --chip:#eef2f5;
   --shadow:0 10px 30px rgba(20,35,55,.08);
@@ -42,10 +43,21 @@ button{font-family:inherit;cursor:pointer;min-height:40px}
    translucent dark tint with a dark border, and a dark chevron (muted
    grey, so it reads on the pill in the dark theme too). Tapping the
    temp/condition opens the forecast modal (see #wxTemp/#wxCond cursor
-   below). No weather-driven theme effects. */
-.todaybar .wx{color:var(--ink);line-height:1.5;font-family:Vazirmatn,system-ui,sans-serif}
-.todaybar .wx-row{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;font-family:Vazirmatn,system-ui,sans-serif}
-.todaybar .wx-row select{font-family:Vazirmatn,system-ui,sans-serif;font-size:14px;font-weight:700;color:var(--ink);min-height:44px;padding:6px 12px 6px 30px;cursor:pointer;background:rgba(23,32,43,.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236b7684' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat left 10px center/12px;border:1px solid rgba(23,32,43,.22);border-radius:999px;appearance:none;-webkit-appearance:none}
+   below). No weather-driven theme effects.
+   LEFT PINNING (2026-12-26): the wx block's width is set by its widest
+   child, which is the AQI line — Tehran's AQI text is long, Qom's is
+   short — so without pinning, the row (temp + condition + city) hugs
+   the RTL start side (the physical RIGHT) of a wide block and drifts
+   right whenever the city changes. The row and the AQI must therefore
+   pack to the PHYSICAL LEFT, whatever the AQI text length: .wx is a
+   column flex with align-items:flex-end, and .wx-row packs its items
+   with justify-content:flex-end (in RTL, flex-end is the physical
+   left — never flex-start, which is the physical right). The AQI pill
+   starts at the same left edge and extends rightward; it can never
+   push the row. */
+.todaybar .wx{display:flex;flex-direction:column;align-items:flex-end;color:var(--ink);line-height:1.5;font-family:Vazirmatn,system-ui,sans-serif}
+.todaybar .wx-row{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:14px;font-weight:700;font-family:Vazirmatn,system-ui,sans-serif}
+.todaybar .wx-row select{font-family:Vazirmatn,system-ui,sans-serif;font-size:14px;font-weight:700;color:var(--ink);min-height:44px;padding:6px 12px 6px 30px;cursor:pointer;background-color:rgba(23,32,43,.08);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236b7684' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 10px center;background-size:12px;border:1px solid rgba(23,32,43,.22);border-radius:999px;appearance:none;-webkit-appearance:none}
 html.force-dark .todaybar .wx-row select{background-color:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}
 .todaybar .wx-row select option{color:var(--ink)}
 .todaybar .wx-aqi{display:inline-block;margin-top:2px;font-size:12px;font-weight:700;color:#d33a2c;background:rgba(255,255,255,.85);border-radius:999px;padding:1px 8px}
@@ -186,7 +198,7 @@ footer .maker{font-weight:800;color:var(--ink)}
 .theme-row button{border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);padding:8px 14px;font-weight:700;font-size:14px}
 .theme-row button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .evsum{color:var(--muted);font-size:14px;line-height:2;margin-top:6px;background:var(--chip);border-radius:12px;padding:8px 12px}
-html.force-dark{--bg:#0e1319;--card:#171f29;--ink:#eef3f8;--muted:#9aa7b5;--line:#26313f;--chip:#1f2a37;--shadow:0 10px 30px rgba(0,0,0,.35)}
+html.force-dark{color-scheme:dark;--bg:#0e1319;--card:#171f29;--ink:#eef3f8;--muted:#9aa7b5;--line:#26313f;--chip:#1f2a37;--shadow:0 10px 30px rgba(0,0,0,.35)}
 html.force-dark .cal,html.force-dark .card,html.force-dark .phead,html.force-dark .src,html.force-dark .pcard,html.force-dark .addpanel,html.force-dark .converter,html.force-dark .chartBox,html.force-dark footer{background:rgba(23,31,41,.72);border-color:rgba(255,255,255,.12)}
 html.force-light{--bg:#f4f6f8;--card:#ffffff;--ink:#17202b;--muted:#6b7684;--line:#e5e9ee;--chip:#eef2f5;--shadow:0 10px 30px rgba(20,35,55,.08)}
 @media (max-width:380px){.pcard .pr{font-size:20px}.hero .mname{font-size:36px}}
