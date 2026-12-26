@@ -44,18 +44,23 @@ button{font-family:inherit;cursor:pointer;min-height:40px}
    grey, so it reads on the pill in the dark theme too). Tapping the
    temp/condition opens the forecast modal (see #wxTemp/#wxCond cursor
    below). No weather-driven theme effects.
-   LEFT PINNING (2026-12-26): the wx block's width is set by its widest
-   child, which is the AQI line — Tehran's AQI text is long, Qom's is
-   short — so without pinning, the row (temp + condition + city) hugs
-   the RTL start side (the physical RIGHT) of a wide block and drifts
-   right whenever the city changes. The row and the AQI must therefore
-   pack to the PHYSICAL LEFT, whatever the AQI text length: .wx is a
-   column flex with align-items:flex-end, and .wx-row packs its items
-   with justify-content:flex-end (in RTL, flex-end is the physical
-   left — never flex-start, which is the physical right). The AQI pill
-   starts at the same left edge and extends rightward; it can never
-   push the row. */
-.todaybar .wx{display:flex;flex-direction:column;align-items:flex-end;color:var(--ink);line-height:1.5;font-family:Vazirmatn,system-ui,sans-serif}
+   LEFT PINNING (2026-12-26, v14 — v13 got this wrong): the wx block's
+   width is set by its widest child, the AQI line — Tehran's AQI text is
+   long, Qom's is short — so the row (temp + condition + city) hugs the
+   RTL start side (the physical RIGHT) of a wide block and drifts right
+   whenever the city changes. v13 only packed the row and the AQI to the
+   physical LEFT *inside* the block (align-items:flex-end) — but the
+   block itself wraps onto its own line below the date, and on that
+   wrapped line it sits at the RTL main-start (the physical RIGHT)
+   whenever the AQI is long, so its left edge was at ~40% and the row
+   started there. Reza's 20:49 screenshot proved it. The real fix: .wx
+   takes its OWN FULL-WIDTH LINE (flex-basis:100% + width:100%), so it
+   always spans the whole todaybar starting at the left edge, and the
+   row and AQI pack to the physical left inside it (flex-end in RTL —
+   never flex-start, which is the physical right). The date stays on its
+   own line at the right; the row can never move again, whatever the AQI
+   text length. */
+.todaybar .wx{display:flex;flex-direction:column;align-items:flex-end;flex-basis:100%;width:100%;color:var(--ink);line-height:1.5;font-family:Vazirmatn,system-ui,sans-serif}
 .todaybar .wx-row{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:14px;font-weight:700;font-family:Vazirmatn,system-ui,sans-serif}
 .todaybar .wx-row select{font-family:Vazirmatn,system-ui,sans-serif;font-size:14px;font-weight:700;color:var(--ink);min-height:44px;padding:6px 12px 6px 30px;cursor:pointer;background-color:rgba(23,32,43,.08);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236b7684' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 10px center;background-size:12px;border:1px solid rgba(23,32,43,.22);border-radius:999px;appearance:none;-webkit-appearance:none}
 html.force-dark .todaybar .wx-row select{background-color:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}

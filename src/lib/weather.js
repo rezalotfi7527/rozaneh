@@ -5,7 +5,14 @@
    province). The city list is the 31 provincial capitals, one per
    province, Tehran first = default, provinces in Persian alphabetical
    order. Fetches Open-Meteo (free, no key) in the browser; the block
-   stays hidden and the app keeps working if the network fails.
+   stays hidden and the app keeps working if the network fails. The
+   CURRENT temperature comes from wttr.in's observation-based reading,
+   not Open-Meteo's model — on 2026-12-26 Open-Meteo said 0.4°C for
+   Tehran while wttr.in said 4°C (and weather.com 3.3°C): the model runs
+   ~3–4° too cold at night, so the app showed the wrong number. The
+   condition label, the 7-day + hourly forecast and the AQI still come
+   from Open-Meteo; wttr.in is only the current temperature, with an
+   Open-Meteo fallback if it fails.
    There are no weather-driven theme effects — the theme never changes
    with the weather. */
 import { $ } from "./dom.js";
@@ -248,9 +255,20 @@ export function refreshWeather(){
   return Promise.all([
     safeFetch("https://api.open-meteo.com/v1/forecast?latitude=" + c.lat + "&longitude=" + c.lon + "&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&hourly=temperature_2m,weather_code,precipitation_probability&forecast_days=7&timezone=auto"),
     safeFetch("https://air-quality-api.open-meteo.com/v1/air-quality?latitude=" + c.lat + "&longitude=" + c.lon + "&current=us_aqi&timezone=auto"),
+    /* current temperature: wttr.in's observation-based reading first
+       (Open-Meteo's model runs ~3–4° too cold at night — 2026-12-26 it
+       said 0.4°C for Tehran while wttr.in said 4°C). wttr.in must never
+       break the refresh: a failed fetch resolves null and we fall back
+       to Open-Meteo's current temperature exactly as before. */
+    safeFetch("https://wttr.in/" + c.lat + "," + c.lon + "?format=j1").catch(function(){ return null; }),
   ]).then(function(res){
-    var w = res[0], a = res[1];
-    var data = { temp: w.current.temperature_2m, code: w.current.weather_code, aqi: a.current.us_aqi, city: c.name };
+    var w = res[0], a = res[1], wt = res[2];
+    var temp = w.current.temperature_2m;
+    if (wt && wt.current_condition && wt.current_condition[0]) {
+      var wtTemp = parseFloat(wt.current_condition[0].temp_C);
+      if (!isNaN(wtTemp)) temp = wtTemp;
+    }
+    var data = { temp: temp, code: w.current.weather_code, aqi: a.current.us_aqi, city: c.name };
     var fc = parseForecast(w);
     cacheForecast(fc, c.name);
     try { localStorage.setItem("rozaneh-wx-cache", JSON.stringify({ t: Date.now(), data: data, forecast: fc })); } catch (e) {}

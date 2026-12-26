@@ -339,12 +339,18 @@ renderCal();
    request (2026-12-26), and Golestan's 4 were returned at his request
    the same day («گلستان برگردون فقط» — Golestan only). The city <select> is a 44px pill with
    a dark chevron, so a finger tap opens the city picker and never the
-   forecast modal. LEFT PINNING: the wx block's width is set by its
-   widest child (the AQI line), so the row and the AQI pack to the
-   physical LEFT (flex-end in RTL) — the row never moves when the AQI
-   text length changes from city to city. */
+   forecast modal. LEFT PINNING, v14 (2026-12-26 — v13 got this wrong):
+   the wx block takes its OWN FULL-WIDTH LINE (flex-basis:100% +
+   width:100%) and its row and AQI pack to the physical LEFT (flex-end
+   in RTL) inside it — the row never moves when the AQI text length
+   changes from city to city. v13 only aligned the children inside the
+   block, but the block itself wrapped onto its own line and sat at the
+   RTL main-start (physical right) whenever the AQI was long. CURRENT
+   TEMPERATURE (2026-12-26): from wttr.in's observation-based reading
+   first (Open-Meteo's model runs ~3–4° too cold at night), with an
+   Open-Meteo fallback if wttr.in fails. */
 {
-  const { wmoToFa, aqiLabel, CITIES, renderWeather, initWeather } = await import("../src/lib/weather.js");
+  const { wmoToFa, aqiLabel, CITIES, renderWeather, initWeather, refreshWeather } = await import("../src/lib/weather.js");
   eq(wmoToFa(0)[0], "آفتابی", "wmo 0 = آفتابی");
   eq(wmoToFa(0)[1], "sunny", "wmo 0 state sunny");
   eq(wmoToFa(3)[0], "ابری", "wmo 3 = ابری");
@@ -540,19 +546,26 @@ renderCal();
   ok(!wxRule.includes("color:#fff"), "todaybar weather has no white text");
   ok(!wxRule.includes("position:absolute"), "todaybar weather is in normal flow, not overlaid");
   ok(css.includes(".todaybar .wx-row{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:14px;font-weight:700"), "todaybar weather row is 14px/700 and packs its items to the physical left");
-  // LEFT PINNING: the wx block is a column flex whose children pack to the
-  // physical LEFT (flex-end in RTL — never flex-start, the physical right),
-  // so the row sits at the same left edge whether the AQI text is long
-  // (Tehran: «هوا ناسالم برای گروه‌های حساس») or short (Qom: «هوا متوسط»);
-  // the AQI pill starts at that same left edge and extends rightward, and
-  // no width rule lets it stretch the row's position
+  // LEFT PINNING, v14 (2026-12-26 — v13 got this wrong): the wx block is
+  // a column flex whose children pack to the physical LEFT (flex-end in
+  // RTL — never flex-start, the physical right), so the row sits at the
+  // same left edge whether the AQI text is long (Tehran: «هوا ناسالم
+  // برای گروه‌های حساس») or short (Qom: «هوا متوسط»); the AQI pill
+  // starts at that same left edge and extends rightward. v13 only
+  // aligned the children *inside* the block, but the block itself wraps
+  // onto its own line below the date and sat at the RTL main-start
+  // (physical RIGHT) whenever the AQI was long — Reza's 20:49 screenshot
+  // proved it. So the block now takes its OWN FULL-WIDTH LINE
+  // (flex-basis:100% + width:100%): its left edge IS the todaybar's left
+  // edge by construction, whatever the AQI length.
   const wxRuleStart2 = css.indexOf(".todaybar .wx{");
   const wxRule2 = wxRuleStart2 === -1 ? "" : css.slice(wxRuleStart2, css.indexOf("}", wxRuleStart2));
   ok(wxRule2.includes("display:flex"), "wx block is a flex container");
   ok(wxRule2.includes("flex-direction:column"), "wx block stacks row over AQI");
   ok(wxRule2.includes("align-items:flex-end"), "wx block packs its children to the physical left");
   ok(!wxRule2.includes("flex-start"), "wx block packs nothing to the RTL start (physical right)");
-  ok(!wxRule2.includes("width:"), "wx block has no width rule — its left edge is the todaybar's left edge");
+  ok(wxRule2.includes("flex-basis:100%"), "wx block takes its own full-width line (flex-basis:100%)");
+  ok(wxRule2.includes("width:100%"), "wx block spans the whole todaybar width (width:100%)");
   const rowRuleStart = css.indexOf(".todaybar .wx-row{");
   const rowRule = rowRuleStart === -1 ? "" : css.slice(rowRuleStart, css.indexOf("}", rowRuleStart));
   ok(rowRule.includes("justify-content:flex-end"), "wx row packs temp/condition/city to the physical left");
@@ -590,6 +603,49 @@ renderCal();
   ok(!css.includes("body.sunny"), "no body state-class rules left in CSS");
   ok(!css.includes(".today-left"), "today-left rule removed");
   ok(!css.includes(".todaybtn{"), "dead .todaybtn rule removed");
+  // CURRENT TEMPERATURE (2026-12-26): Open-Meteo's model runs ~3–4° too
+  // cold at night (Tehran 0.4°C at 20:45 while wttr.in said 4°C and
+  // weather.com 3.3°C), so the current temp comes from wttr.in's
+  // observation-based JSON first, with an Open-Meteo fallback. The
+  // condition label, forecast and AQI still come from Open-Meteo.
+  const omJson = {
+    current: { time: "2026-12-26T20:45", temperature_2m: 0.4, weather_code: 1 },
+    daily: { time: ["2026-12-26"], temperature_2m_max: [4], temperature_2m_min: [-1], weather_code: [1], precipitation_probability_max: [0] },
+    hourly: { time: ["2026-12-26T20:00"], temperature_2m: [0.7], weather_code: [1], precipitation_probability: [0] },
+  };
+  const realFetchWx = globalThis.fetch;
+  try {
+    // wttr.in answers: its temp wins over Open-Meteo's
+    globalThis.fetch = async (url) => {
+      const u = String(url);
+      if (u.includes("wttr.in")) return { ok: true, json: async () => ({ current_condition: [{ temp_C: "4" }] }) };
+      if (u.includes("air-quality")) return { ok: true, json: async () => ({ current: { us_aqi: 118 } }) };
+      return { ok: true, json: async () => omJson };
+    };
+    await refreshWeather();
+    eq(doc.getElementById("wxTemp").textContent, "۴°", "current temp comes from wttr.in (4°), not Open-Meteo (0.4°)");
+    eq(doc.getElementById("wxCond").textContent, "کمی ابری", "condition label still comes from Open-Meteo WMO code");
+    // wttr.in fails: Open-Meteo temp is the fallback, refresh still works
+    globalThis.fetch = async (url) => {
+      const u = String(url);
+      if (u.includes("wttr.in")) throw new Error("wttr.in down");
+      if (u.includes("air-quality")) return { ok: true, json: async () => ({ current: { us_aqi: 118 } }) };
+      return { ok: true, json: async () => omJson };
+    };
+    await refreshWeather();
+    eq(doc.getElementById("wxTemp").textContent, "۰°", "wttr.in failure falls back to Open-Meteo temp (0.4° → ۰°)");
+    // wttr.in answers without a usable temp: same fallback
+    globalThis.fetch = async (url) => {
+      const u = String(url);
+      if (u.includes("wttr.in")) return { ok: true, json: async () => ({}) };
+      if (u.includes("air-quality")) return { ok: true, json: async () => ({ current: { us_aqi: 118 } }) };
+      return { ok: true, json: async () => omJson };
+    };
+    await refreshWeather();
+    eq(doc.getElementById("wxTemp").textContent, "۰°", "wttr.in without temp_C falls back to Open-Meteo temp");
+  } finally {
+    globalThis.fetch = realFetchWx;
+  }
 }
 
 /* ---------- 14. Forecast: 7-day + hourly in a modal (2026-12-26) ----------
