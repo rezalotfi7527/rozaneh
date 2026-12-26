@@ -1,52 +1,56 @@
-/* Live weather in the todaybar: a compact block (temperature, condition,
-   city, air quality) plus theme effects that cover the WHOLE page — rain
-   and snow fall across the theme, clouds drift, the sun glows. Tapping the
-   temperature/condition opens a 7-day + hourly forecast modal. Fetches
-   Open-Meteo (free, no key) in the browser; the block stays hidden and the
-   app keeps working if the network fails. */
+/* Live weather in the hero: a compact block (temperature, condition,
+   city, air quality) overlaid top-left on the hero image. Tapping the
+   temperature/condition opens a 7-day + hourly forecast modal. The city
+   list is grouped in the picker: استان‌ها (31 provincial capitals, Tehran
+   first) then شهرستان‌ها. Fetches Open-Meteo (free, no key) in the browser;
+   the block stays hidden and the app keeps working if the network fails.
+   There are no weather-driven theme effects — the theme never changes
+   with the weather. */
 import { $ } from "./dom.js";
 import { fa } from "./format.js";
 import { toJalaali } from "./jalaali.js";
 import { MONTHS } from "../data/calendar.js";
 
-/* ~120 Iranian cities and counties, Tehran first = default, the rest in
-   Persian alphabetical order. Coordinates are from the Open-Meteo geocoding
+/* 122 Iranian cities and counties, Tehran first = default, the rest in
+   Persian alphabetical order. `cap: true` marks the 31 provincial capitals
+   (grouped under «استان‌ها» in the picker); the rest are counties
+   («شهرستان‌ها»). Coordinates are from the Open-Meteo geocoding
    API (country IR, highest-population match; English re-query when the
    Persian query failed or matched the wrong place). شهرکرد's coordinates
    are its airport's — the city itself has no separate entry in that
    database (~6 km away, same weather). تالش uses Hashtpar's coordinates
    (the city itself), خمین was matched via "Khomeyn". */
 export const CITIES = [
-  { name: "تهران", lat: 35.6944, lon: 51.4215 },
+  { name: "تهران", lat: 35.6944, lon: 51.4215, cap: true },
   { name: "آبادان", lat: 30.3392, lon: 48.3043 },
   { name: "آباده", lat: 31.1608, lon: 52.6506 },
   { name: "آستارا", lat: 38.4308, lon: 48.8699 },
   { name: "آمل", lat: 36.4696, lon: 52.3507 },
-  { name: "اراک", lat: 34.0949, lon: 49.6981 },
-  { name: "اردبیل", lat: 38.2498, lon: 48.2933 },
-  { name: "ارومیه", lat: 37.5527, lon: 45.0761 },
+  { name: "اراک", lat: 34.0949, lon: 49.6981, cap: true },
+  { name: "اردبیل", lat: 38.2498, lon: 48.2933, cap: true },
+  { name: "ارومیه", lat: 37.5527, lon: 45.0761, cap: true },
   { name: "اسلام‌آباد غرب", lat: 34.1089, lon: 46.5299 },
-  { name: "اصفهان", lat: 32.6525, lon: 51.6746 },
+  { name: "اصفهان", lat: 32.6525, lon: 51.6746, cap: true },
   { name: "اهر", lat: 38.4774, lon: 47.0699 },
-  { name: "اهواز", lat: 31.319, lon: 48.6842 },
+  { name: "اهواز", lat: 31.319, lon: 48.6842, cap: true },
   { name: "ایرانشهر", lat: 27.2024, lon: 60.6848 },
-  { name: "ایلام", lat: 33.6374, lon: 46.4227 },
+  { name: "ایلام", lat: 33.6374, lon: 46.4227, cap: true },
   { name: "ایوان", lat: 33.8272, lon: 46.3097 },
   { name: "بابل", lat: 36.551, lon: 52.6786 },
   { name: "بانه", lat: 35.9975, lon: 45.8853 },
-  { name: "بجنورد", lat: 37.4747, lon: 57.329 },
+  { name: "بجنورد", lat: 37.4747, lon: 57.329, cap: true },
   { name: "بروجرد", lat: 33.8973, lon: 48.7516 },
   { name: "بم", lat: 29.106, lon: 58.357 },
   { name: "بندر لنگه", lat: 26.5621, lon: 54.8838 },
   { name: "بندرانزلی", lat: 37.4732, lon: 49.4579 },
-  { name: "بندرعباس", lat: 27.1865, lon: 56.2808 },
-  { name: "بوشهر", lat: 28.9689, lon: 50.8366 },
+  { name: "بندرعباس", lat: 27.1865, lon: 56.2808, cap: true },
+  { name: "بوشهر", lat: 28.9689, lon: 50.8366, cap: true },
   { name: "بوکان", lat: 36.521, lon: 46.2089 },
   { name: "بیجار", lat: 35.8668, lon: 47.6051 },
-  { name: "بیرجند", lat: 32.8663, lon: 59.2211 },
+  { name: "بیرجند", lat: 32.8663, lon: 59.2211, cap: true },
   { name: "تالش", lat: 37.7966, lon: 48.9052 },
   { name: "تایباد", lat: 34.74, lon: 60.7756 },
-  { name: "تبریز", lat: 38.08, lon: 46.2919 },
+  { name: "تبریز", lat: 38.08, lon: 46.2919, cap: true },
   { name: "تربت جام", lat: 35.244, lon: 60.6225 },
   { name: "تربت حیدریه", lat: 35.274, lon: 59.2195 },
   { name: "تفرش", lat: 34.6931, lon: 50.016 },
@@ -57,7 +61,7 @@ export const CITIES = [
   { name: "جهرم", lat: 28.5, lon: 53.5605 },
   { name: "جیرفت", lat: 28.6781, lon: 57.7406 },
   { name: "خاش", lat: 28.2211, lon: 61.2158 },
-  { name: "خرم‌آباد", lat: 33.4878, lon: 48.3558 },
+  { name: "خرم‌آباد", lat: 33.4878, lon: 48.3558, cap: true },
   { name: "خمین", lat: 33.6389, lon: 50.08 },
   { name: "خمینی‌شهر", lat: 32.6856, lon: 51.5361 },
   { name: "خواف", lat: 34.5723, lon: 60.144 },
@@ -69,14 +73,14 @@ export const CITIES = [
   { name: "دلیجان", lat: 33.9905, lon: 50.6838 },
   { name: "دهلران", lat: 32.6941, lon: 47.2679 },
   { name: "رامسر", lat: 36.918, lon: 50.648 },
-  { name: "رشت", lat: 37.2761, lon: 49.5886 },
+  { name: "رشت", lat: 37.2761, lon: 49.5886, cap: true },
   { name: "رفسنجان", lat: 30.4067, lon: 55.9939 },
   { name: "رودسر", lat: 37.137, lon: 50.2917 },
   { name: "زابل", lat: 31.0306, lon: 61.4949 },
-  { name: "زاهدان", lat: 29.4963, lon: 60.8629 },
+  { name: "زاهدان", lat: 29.4963, lon: 60.8629, cap: true },
   { name: "زرند", lat: 30.8127, lon: 56.564 },
-  { name: "زنجان", lat: 36.6764, lon: 48.4963 },
-  { name: "ساری", lat: 36.5633, lon: 53.0601 },
+  { name: "زنجان", lat: 36.6764, lon: 48.4963, cap: true },
+  { name: "ساری", lat: 36.5633, lon: 53.0601, cap: true },
   { name: "ساوه", lat: 35.0213, lon: 50.3566 },
   { name: "سبزوار", lat: 36.2126, lon: 57.6819 },
   { name: "سراب", lat: 37.9408, lon: 47.5367 },
@@ -85,22 +89,22 @@ export const CITIES = [
   { name: "سرپل ذهاب", lat: 34.4611, lon: 45.8626 },
   { name: "سقز", lat: 36.2499, lon: 46.2735 },
   { name: "سلماس", lat: 38.1973, lon: 44.7653 },
-  { name: "سمنان", lat: 35.5769, lon: 53.392 },
-  { name: "سنندج", lat: 35.315, lon: 46.9988 },
+  { name: "سمنان", lat: 35.5769, lon: 53.392, cap: true },
+  { name: "سنندج", lat: 35.315, lon: 46.9988, cap: true },
   { name: "سیرجان", lat: 29.4514, lon: 55.6809 },
   { name: "شاهین‌شهر", lat: 32.8579, lon: 51.5529 },
   { name: "شهربابک", lat: 30.1165, lon: 55.1186 },
-  { name: "شهرکرد", lat: 32.2946, lon: 50.8377 },
-  { name: "شیراز", lat: 29.6103, lon: 52.5311 },
+  { name: "شهرکرد", lat: 32.2946, lon: 50.8377, cap: true },
+  { name: "شیراز", lat: 29.6103, lon: 52.5311, cap: true },
   { name: "صحنه", lat: 34.4813, lon: 47.6908 },
   { name: "طبس", lat: 33.5959, lon: 56.9244 },
   { name: "فردوس", lat: 34.0185, lon: 58.1722 },
   { name: "فسا", lat: 28.9383, lon: 53.6482 },
   { name: "قائن", lat: 33.7265, lon: 59.1844 },
   { name: "قروه", lat: 35.1664, lon: 47.8056 },
-  { name: "قزوین", lat: 36.2688, lon: 50.0041 },
+  { name: "قزوین", lat: 36.2688, lon: 50.0041, cap: true },
   { name: "قشم", lat: 26.9492, lon: 56.2691 },
-  { name: "قم", lat: 34.6401, lon: 50.8764 },
+  { name: "قم", lat: 34.6401, lon: 50.8764, cap: true },
   { name: "قوچان", lat: 37.106, lon: 58.5095 },
   { name: "لار", lat: 27.6834, lon: 54.3417 },
   { name: "لاهیجان", lat: 37.2042, lon: 50.0092 },
@@ -110,7 +114,7 @@ export const CITIES = [
   { name: "مرند", lat: 38.4329, lon: 45.7749 },
   { name: "مرودشت", lat: 29.8741, lon: 52.8026 },
   { name: "مریوان", lat: 35.5183, lon: 46.183 },
-  { name: "مشهد", lat: 36.2981, lon: 59.6057 },
+  { name: "مشهد", lat: 36.2981, lon: 59.6057, cap: true },
   { name: "ملایر", lat: 34.3016, lon: 48.8217 },
   { name: "مهاباد", lat: 36.7631, lon: 45.7222 },
   { name: "مهران", lat: 33.1222, lon: 46.1646 },
@@ -123,22 +127,22 @@ export const CITIES = [
   { name: "نهبندان", lat: 31.5419, lon: 60.0365 },
   { name: "نیشابور", lat: 36.2133, lon: 58.7957 },
   { name: "نی‌ریز", lat: 29.1988, lon: 54.3278 },
-  { name: "همدان", lat: 34.7992, lon: 48.5146 },
+  { name: "همدان", lat: 34.7992, lon: 48.5146, cap: true },
   { name: "پیرانشهر", lat: 36.701, lon: 45.1413 },
   { name: "چابهار", lat: 25.2919, lon: 60.643 },
   { name: "چالوس", lat: 36.655, lon: 51.4204 },
   { name: "کازرون", lat: 29.6192, lon: 51.6535 },
   { name: "کاشان", lat: 34.0023, lon: 51.4388 },
-  { name: "کرج", lat: 35.8327, lon: 50.9915 },
-  { name: "کرمان", lat: 30.2832, lon: 57.0788 },
-  { name: "کرمانشاه", lat: 34.3142, lon: 47.065 },
+  { name: "کرج", lat: 35.8327, lon: 50.9915, cap: true },
+  { name: "کرمان", lat: 30.2832, lon: 57.0788, cap: true },
+  { name: "کرمانشاه", lat: 34.3142, lon: 47.065, cap: true },
   { name: "کنگاور", lat: 34.5043, lon: 47.9653 },
   { name: "کیش", lat: 26.5578, lon: 54.0194 },
-  { name: "گرگان", lat: 36.8427, lon: 54.4439 },
+  { name: "گرگان", lat: 36.8427, lon: 54.4439, cap: true },
   { name: "گلپایگان", lat: 33.4537, lon: 50.2884 },
   { name: "گناباد", lat: 34.3529, lon: 58.6837 },
-  { name: "یاسوج", lat: 30.6682, lon: 51.588 },
-  { name: "یزد", lat: 31.8972, lon: 54.3675 },
+  { name: "یاسوج", lat: 30.6682, lon: 51.588, cap: true },
+  { name: "یزد", lat: 31.8972, lon: 54.3675, cap: true },
 ];
 
 export function wmoToFa(code){
@@ -293,28 +297,9 @@ export function initForecastModal(){
   });
 }
 
-function buildFx(state){
-  var fx = $("wxFx");
-  if (!fx) return;
-  var html = "", i;
-  if (state === "rainy") {
-    for (i = 0; i < 42; i++) {
-      html += '<div class="wxdrop" style="left:' + (Math.random() * 100).toFixed(1) + '%;animation-duration:' + (0.55 + Math.random() * 0.5).toFixed(2) + 's;animation-delay:' + (-Math.random() * 1.2).toFixed(2) + 's"></div>';
-    }
-  } else if (state === "snowy") {
-    for (i = 0; i < 46; i++) {
-      var s = (3 + Math.random() * 5).toFixed(1);
-      html += '<div class="wxflake" style="left:' + (Math.random() * 100).toFixed(1) + '%;width:' + s + 'px;height:' + s + 'px;animation-duration:' + (3 + Math.random() * 3.5).toFixed(2) + 's;animation-delay:' + (-Math.random() * 5).toFixed(2) + 's"></div>';
-    }
-  } else if (state === "cloudy") {
-    html = '<div class="wxcloud c1"></div><div class="wxcloud c2"></div>';
-  }
-  fx.innerHTML = html;
-}
-
 export function renderWeather(data){
   if (!data) return;
-  var label = wmoToFa(data.code), state = label[1];
+  var label = wmoToFa(data.code);
   var tempEl = $("wxTemp"), condEl = $("wxCond"), aqiEl = $("wxAqi"), wx = $("wx");
   if (tempEl) tempEl.textContent = fa(Math.round(data.temp)) + "°";
   if (condEl) condEl.textContent = label[0];
@@ -323,14 +308,6 @@ export function renderWeather(data){
     aqiEl.textContent = "هوا " + aqi[0] + " (AQI " + fa(data.aqi) + ")";
     aqiEl.className = "wx-aqi " + aqi[1];
   }
-  /* the weather state lives on <body> now, so the effects cover the whole
-     theme (the fixed #wxFx layer), not just the hero banner */
-  var body = document.body;
-  if (body) {
-    body.classList.remove("sunny", "cloudy", "rainy", "snowy");
-    body.classList.add(state);
-  }
-  buildFx(state);
   if (wx) wx.hidden = false;
   var sel = $("wxCity");
   if (sel && data.city) { try { sel.value = data.city; } catch (e) {} }
@@ -377,7 +354,14 @@ export function refreshWeather(){
 export function initWeather(){
   var sel = $("wxCity");
   if (sel) {
-    sel.innerHTML = CITIES.map(function(c){ return '<option value="' + c.name + '">' + c.name + ' ⌄</option>'; }).join("");
+    /* two optgroups: استان‌ها (31 provincial capitals, Tehran first) then
+       شهرستان‌ها (91 counties); within each group the CITIES order is kept
+       (Tehran first, the rest in Persian alphabetical order) */
+    var caps = CITIES.filter(function(c){ return c.cap; });
+    var counties = CITIES.filter(function(c){ return !c.cap; });
+    var opts = function(list){ return list.map(function(c){ return '<option value="' + c.name + '">' + c.name + ' ⌄</option>'; }).join(""); };
+    sel.innerHTML = '<optgroup label="استان‌ها">' + opts(caps) + '</optgroup>'
+      + '<optgroup label="شهرستان‌ها">' + opts(counties) + '</optgroup>';
     sel.value = currentCity().name;
     sel.addEventListener("change", function(){
       try { localStorage.setItem("rozaneh-wx-city", sel.value); } catch (e) {}

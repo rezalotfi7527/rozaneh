@@ -329,12 +329,13 @@ renderCal();
   renderCal();
 }
 
-/* ---------- 13. Weather in the todaybar + whole-theme effects (2026-12-26) ----------
-   Moved out of the hero into the todaybar at the user's request (screenshot
-   2026-12-26); rain/snow/cloud/sun now cover the whole theme, so the state
-   class lives on <body>. City list: ~120 Iranian cities and counties, Tehran first. */
+/* ---------- 13. Weather back in the hero, no theme effects, grouped cities (2026-12-26) ----------
+   Moved back into the hero at the user's request (screenshot 2026-12-26);
+   the whole-theme rain/snow/cloud effects are gone entirely — the theme
+   never changes with the weather. City picker groups: استان‌ها (31
+   provincial capitals, Tehran first) then شهرستان‌ها (91 counties). */
 {
-  const { wmoToFa, aqiLabel, CITIES, renderWeather } = await import("../src/lib/weather.js");
+  const { wmoToFa, aqiLabel, CITIES, renderWeather, initWeather } = await import("../src/lib/weather.js");
   eq(wmoToFa(0)[0], "آفتابی", "wmo 0 = آفتابی");
   eq(wmoToFa(0)[1], "sunny", "wmo 0 state sunny");
   eq(wmoToFa(3)[0], "ابری", "wmo 3 = ابری");
@@ -348,7 +349,9 @@ renderCal();
   eq(aqiLabel(30)[0], "خوب", "AQI 30 = خوب");
   eq(aqiLabel(160)[0], "ناسالم", "AQI 160 = ناسالم");
   eq(CITIES[0].name, "تهران", "default city is Tehran");
-  ok(CITIES.length >= 120, "at least 120 cities and counties", "count " + CITIES.length);
+  eq(CITIES.length, 122, "122 cities and counties in total");
+  eq(CITIES.filter((c) => c.cap).length, 31, "31 provincial capitals");
+  eq(CITIES.filter((c) => !c.cap).length, 91, "91 counties");
   ok(CITIES.some((c) => c.name === "کاشان"), "county Kashan is in the list");
   ok(CITIES.some((c) => c.name === "زاهدان"), "capital Zahedan is in the list");
   ok(CITIES.some((c) => c.name === "قائن"), "county Qaen is in the list");
@@ -360,40 +363,67 @@ renderCal();
   eq(doc.getElementById("wxCond").textContent, "غبارآلود", "weather renders غبارآلود");
   ok(doc.getElementById("wxAqi").textContent.includes("ناسالم"), "weather renders ناسالم AQI");
   eq(doc.getElementById("wx").hidden, false, "weather block unhidden after render");
-  ok(doc.body.classList.contains("cloudy"), "body gets the cloudy state class");
-  ok(doc.getElementById("wxFx").innerHTML.includes("wxcloud"), "cloudy state builds drifting clouds");
+  // no theme effects anymore: renderWeather sets no body state class
   renderWeather({ temp: 2, code: 71, aqi: 40, city: "مشهد" });
-  ok(doc.body.classList.contains("snowy"), "body switches to the snowy state");
-  ok(doc.getElementById("wxFx").innerHTML.includes("wxflake"), "snowy state builds snow flakes");
-  ok(!doc.body.classList.contains("cloudy"), "old state class removed on switch");
-  // layout: the wx block lives in the todaybar now, not in the hero; the
-  // effects layer is a direct child of <body> (fixed, whole-theme)
+  ok(!["sunny", "cloudy", "rainy", "snowy"].some((s) => doc.body.classList.contains(s)),
+    "renderWeather sets no body state class anymore");
+  // city picker: exactly two optgroups, capitals first (Tehran first), then counties
+  const realFetch13 = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    if (String(url).includes("air-quality")) return { ok: true, json: async () => ({ current: { us_aqi: 124 } }) };
+    return { ok: true, json: async () => ({
+      current: { time: "2026-12-26T15:30", temperature_2m: 7, weather_code: 45 },
+      daily: { time: ["2026-12-26"], temperature_2m_max: [8], temperature_2m_min: [2], weather_code: [45], precipitation_probability_max: [10] },
+      hourly: { time: ["2026-12-26T15:00"], temperature_2m: [7], weather_code: [45], precipitation_probability: [10] },
+    }) };
+  };
+  try {
+    initWeather();
+    await sleep(100);
+    const selHtml = doc.getElementById("wxCity").innerHTML;
+    eq((selHtml.match(/<optgroup/g) || []).length, 2, "select has exactly two optgroups");
+    const capGroup = selHtml.match(/<optgroup label="استان‌ها">([\s\S]*?)<\/optgroup>/);
+    const ctyGroup = selHtml.match(/<optgroup label="شهرستان‌ها">([\s\S]*?)<\/optgroup>/);
+    ok(!!capGroup && !!ctyGroup, "optgroup labels are استان‌ها and شهرستان‌ها");
+    const names = (s) => [...s.matchAll(/value="([^"]+)"/g)].map((m) => m[1]);
+    eq(names(capGroup[1]).length, 31, "استان‌ها group has 31 options");
+    eq(names(ctyGroup[1]).length, 91, "شهرستان‌ها group has 91 options");
+    eq(names(capGroup[1])[0], "تهران", "Tehran is the first option in استان‌ها");
+    eq(JSON.stringify(names(capGroup[1])), JSON.stringify(CITIES.filter((c) => c.cap).map((c) => c.name)),
+      "capitals group follows CITIES order (Tehran first, then alphabetical)");
+    eq(JSON.stringify(names(ctyGroup[1])), JSON.stringify(CITIES.filter((c) => !c.cap).map((c) => c.name)),
+      "counties group follows CITIES order");
+    eq(names(selHtml).length, 122, "122 options in total");
+  } finally {
+    globalThis.fetch = realFetch13;
+  }
+  // layout: the wx block is back inside the hero; the todaybar holds only
+  // the date; the effects layer is gone from the shell entirely
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf-8");
   const heroSlice = html.slice(html.indexOf('<div class="hero"'), html.indexOf('class="todaybar"'));
-  ok(!heroSlice.includes('id="wx"'), "hero no longer contains the weather block");
-  ok(!heroSlice.includes('id="wxFx"'), "hero no longer contains the effects layer");
-  const wxAt = html.indexOf('id="wx"');
-  ok(wxAt > html.indexOf('class="todaybar"') && wxAt < html.indexOf('class="cal"'), "weather block sits inside the todaybar");
-  ok(html.includes('<body>\n<div class="wxfx" id="wxFx"></div>'), "effects layer is the first child of body");
-  const css = fs.readFileSync(path.join(ROOT, "styles.css"), "utf-8");
-  ok(css.includes(".wxfx{position:fixed"), "effects layer is position:fixed (whole theme)");
-  ok(css.includes("translateY(110vh)"), "rain/snow fall the full viewport height");
-  ok(css.includes("body.sunny .wxfx::before"), "sunny glow is on body, not the hero");
-  ok(!css.includes(".hero .wx{"), "no dead hero weather rules left in CSS");
-  // 2026-12-26 (later): the امروز button is gone from the todaybar — the
-  // go-to-date card's own امروز button is the only way to jump to today —
-  // and the weather block is smaller and in the app's Vazirmatn font.
+  ok(heroSlice.includes('id="wx"'), "weather block is back inside the hero");
+  const tbSlice = html.slice(html.indexOf('class="todaybar"'), html.indexOf('class="cal"'));
+  ok(!tbSlice.includes('id="wx"'), "todaybar no longer contains the weather block");
+  ok(!html.includes('id="wxFx"'), "no effects layer anywhere in the shell");
+  ok(!html.includes('today-left'), "today-left wrapper removed");
   ok(!html.includes('id="goToday"'), "todaybar امروز button removed");
   ok(html.includes('id="goToday2"'), "go-to-date card امروز button still present");
-  ok(css.includes(".todaybar .wx-row{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700"), "weather row is 14px/700 now (was 16/800)");
-  ok(css.includes(".todaybar .wx{color:var(--ink);line-height:1.5;font-family:Vazirmatn,system-ui,sans-serif}"), "weather block uses Vazirmatn explicitly");
-  ok(css.includes(".todaybar .wx-row select{font-family:Vazirmatn,system-ui,sans-serif;font-size:14px"), "city select uses Vazirmatn explicitly (native control rendered in system font)");
-  ok(css.includes("font-size:12px;font-weight:700;color:#d33a2c"), "AQI pill is 12px now (was 13)");
+  const css = fs.readFileSync(path.join(ROOT, "styles.css"), "utf-8");
+  ok(css.includes(".hero .wx{position:absolute;top:64px;left:16px;color:#fff"), "weather overlays the hero top-left in white");
+  ok(css.includes(".hero .wx-row{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700"), "hero weather row is 14px/700");
+  ok(css.includes(".hero .wx-row select{font-family:Vazirmatn,system-ui,sans-serif;font-size:14px"), "hero city select uses Vazirmatn explicitly");
+  ok(css.includes("font-size:12px;font-weight:700;color:#d33a2c"), "AQI pill stays 12px");
+  ok(!css.includes(".todaybar .wx"), "no dead todaybar weather rules left in CSS");
+  ok(!css.includes(".wxfx"), "no .wxfx rules left in CSS");
+  ok(!css.includes("wxrain") && !css.includes("wxSnow") && !css.includes("wxcloud") && !css.includes("wxdrift"),
+    "no weather-effect rules/keyframes left in CSS");
+  ok(!css.includes("body.sunny"), "no body state-class rules left in CSS");
+  ok(!css.includes(".today-left"), "today-left rule removed");
   ok(!css.includes(".todaybtn{"), "dead .todaybtn rule removed");
 }
 
 /* ---------- 14. Forecast: 7-day + hourly in a modal (2026-12-26) ----------
-   Tapping the todaybar weather opens the forecast modal; the calendar tab
+   Tapping the hero weather opens the forecast modal; the calendar tab
    itself gets nothing new. Data comes from the same Open-Meteo request as
    the current weather (daily + hourly fields). */
 {
