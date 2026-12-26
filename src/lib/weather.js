@@ -1,17 +1,57 @@
-/* Live weather in the hero: a compact overlay like the other calendar app
-   (temperature, condition, city, air quality) plus theme effects — rain and
-   snow fall in the hero, clouds drift, the sun glows. Fetches Open-Meteo
-   (free, no key) in the browser; the overlay stays hidden and the app keeps
-   working if the network fails. */
+/* Live weather in the todaybar: a compact block (temperature, condition,
+   city, air quality) plus theme effects that cover the WHOLE page — rain
+   and snow fall across the theme, clouds drift, the sun glows. Fetches
+   Open-Meteo (free, no key) in the browser; the block stays hidden and the
+   app keeps working if the network fails. */
 import { $ } from "./dom.js";
 import { fa } from "./format.js";
 
+/* 31 provincial capitals (Tehran first = default) + 10 counties.
+   Coordinates are from the Open-Meteo geocoding API (country IR, highest
+   population match). شهرکرد's coordinates are its airport's — the city
+   itself has no separate entry in that database (~6 km away, same weather). */
 export const CITIES = [
-  { name: "تهران", lat: 35.6892, lon: 51.3890 },
-  { name: "مشهد", lat: 36.2970, lon: 59.6057 },
-  { name: "اصفهان", lat: 32.6577, lon: 51.6776 },
-  { name: "شیراز", lat: 29.5918, lon: 52.5837 },
-  { name: "تبریز", lat: 38.0800, lon: 46.2919 },
+  { name: "تهران", lat: 35.6944, lon: 51.4215 },
+  { name: "کرج", lat: 35.8327, lon: 50.9915 },
+  { name: "مشهد", lat: 36.2981, lon: 59.6057 },
+  { name: "اصفهان", lat: 32.6525, lon: 51.6746 },
+  { name: "شیراز", lat: 29.6103, lon: 52.5311 },
+  { name: "تبریز", lat: 38.08, lon: 46.2919 },
+  { name: "قم", lat: 34.6401, lon: 50.8764 },
+  { name: "اهواز", lat: 31.319, lon: 48.6842 },
+  { name: "کرمانشاه", lat: 34.3142, lon: 47.065 },
+  { name: "رشت", lat: 37.2761, lon: 49.5886 },
+  { name: "یزد", lat: 31.8972, lon: 54.3675 },
+  { name: "کرمان", lat: 30.2832, lon: 57.0788 },
+  { name: "بندرعباس", lat: 27.1865, lon: 56.2808 },
+  { name: "اردبیل", lat: 38.2498, lon: 48.2933 },
+  { name: "سنندج", lat: 35.315, lon: 46.9988 },
+  { name: "همدان", lat: 34.7992, lon: 48.5146 },
+  { name: "اراک", lat: 34.0949, lon: 49.6981 },
+  { name: "قزوین", lat: 36.2688, lon: 50.0041 },
+  { name: "زنجان", lat: 36.6764, lon: 48.4963 },
+  { name: "بوشهر", lat: 28.9689, lon: 50.8366 },
+  { name: "ساری", lat: 36.5633, lon: 53.0601 },
+  { name: "گرگان", lat: 36.8427, lon: 54.4439 },
+  { name: "ارومیه", lat: 37.5527, lon: 45.0761 },
+  { name: "ایلام", lat: 33.6374, lon: 46.4227 },
+  { name: "خرم‌آباد", lat: 33.4878, lon: 48.3558 },
+  { name: "یاسوج", lat: 30.6682, lon: 51.588 },
+  { name: "بیرجند", lat: 32.8663, lon: 59.2211 },
+  { name: "بجنورد", lat: 37.4747, lon: 57.329 },
+  { name: "سمنان", lat: 35.5769, lon: 53.392 },
+  { name: "شهرکرد", lat: 32.2946, lon: 50.8377 },
+  { name: "زاهدان", lat: 29.4963, lon: 60.8629 },
+  { name: "آمل", lat: 36.4696, lon: 52.3507 },
+  { name: "بابل", lat: 36.551, lon: 52.6786 },
+  { name: "کاشان", lat: 34.0023, lon: 51.4388 },
+  { name: "نیشابور", lat: 36.2133, lon: 58.7957 },
+  { name: "سبزوار", lat: 36.2126, lon: 57.6819 },
+  { name: "دزفول", lat: 32.3811, lon: 48.4058 },
+  { name: "آبادان", lat: 30.3392, lon: 48.3043 },
+  { name: "مراغه", lat: 37.3921, lon: 46.2391 },
+  { name: "خوی", lat: 38.5503, lon: 44.9521 },
+  { name: "ساوه", lat: 35.0213, lon: 50.3566 },
 ];
 
 export function wmoToFa(code){
@@ -57,7 +97,7 @@ function buildFx(state){
 export function renderWeather(data){
   if (!data) return;
   var label = wmoToFa(data.code), state = label[1];
-  var tempEl = $("wxTemp"), condEl = $("wxCond"), aqiEl = $("wxAqi"), wx = $("wx"), hero = $("hero");
+  var tempEl = $("wxTemp"), condEl = $("wxCond"), aqiEl = $("wxAqi"), wx = $("wx");
   if (tempEl) tempEl.textContent = fa(Math.round(data.temp)) + "°";
   if (condEl) condEl.textContent = label[0];
   if (aqiEl && typeof data.aqi === "number") {
@@ -65,9 +105,12 @@ export function renderWeather(data){
     aqiEl.textContent = "هوا " + aqi[0] + " (AQI " + fa(data.aqi) + ")";
     aqiEl.className = "wx-aqi " + aqi[1];
   }
-  if (hero) {
-    hero.classList.remove("sunny", "cloudy", "rainy", "snowy");
-    hero.classList.add(state);
+  /* the weather state lives on <body> now, so the effects cover the whole
+     theme (the fixed #wxFx layer), not just the hero banner */
+  var body = document.body;
+  if (body) {
+    body.classList.remove("sunny", "cloudy", "rainy", "snowy");
+    body.classList.add(state);
   }
   buildFx(state);
   if (wx) wx.hidden = false;
@@ -101,7 +144,7 @@ function refreshWeather(){
     renderWeather(data);
   }).catch(function(){
     /* Offline or the source failed: show the last cached values if any;
-       with no cache the overlay simply stays hidden — never throw. */
+       with no cache the block simply stays hidden — never throw. */
     var cached = null;
     try { cached = JSON.parse(localStorage.getItem("rozaneh-wx-cache") || "null"); } catch (e) {}
     if (cached && cached.data) renderWeather(cached.data);

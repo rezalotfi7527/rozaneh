@@ -35,22 +35,23 @@ button{font-family:inherit;cursor:pointer;min-height:40px}
 .hero .sub{font-size:15px;font-weight:500;opacity:.96}
 .hero .nav{position:absolute;top:12px;inset-inline:12px;display:flex;justify-content:space-between}
 .hero .nav button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;font-size:22px;backdrop-filter:blur(4px)}
-/* weather in the hero — compact overlay, like the other calendar app:
-   small white text over the month image, just below the left nav button */
-.hero .wx{position:absolute;top:64px;left:16px;z-index:3;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55);line-height:1.5}
-.hero .wx-row{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:800}
-.hero .wx-row select{font-family:inherit;font-size:15px;font-weight:800;color:#fff;background:transparent;border:0;padding:0;cursor:pointer;text-shadow:0 1px 6px rgba(0,0,0,.55)}
-.hero .wx-row select option{color:var(--ink)}
-.hero .wx-aqi{display:inline-block;margin-top:2px;font-size:13px;font-weight:800;color:#d33a2c;background:rgba(255,255,255,.85);border-radius:999px;padding:1px 10px;text-shadow:none}
-.hero .wx-aqi.ok{color:#12805c}
-.hero .wx-aqi.mid{color:#b45309}
-/* weather effects fall inside the hero, behind the weather text */
-.hero .wxfx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
-.hero.sunny .wxfx::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 18%,rgba(255,214,64,.32),rgba(255,214,64,0) 62%)}
+/* weather in the todaybar — compact, dark text on the page (no longer
+   over the hero image); the left column stacks weather above the امروز button */
+.todaybar .wx{color:var(--ink);line-height:1.5}
+.todaybar .wx-row{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:800}
+.todaybar .wx-row select{font-family:inherit;font-size:15px;font-weight:800;color:var(--ink);background:transparent;border:0;padding:0;cursor:pointer}
+.todaybar .wx-row select option{color:var(--ink)}
+.todaybar .wx-aqi{display:inline-block;margin-top:2px;font-size:13px;font-weight:800;color:#d33a2c;background:rgba(255,255,255,.85);border-radius:999px;padding:1px 10px}
+.todaybar .wx-aqi.ok{color:#12805c}
+.todaybar .wx-aqi.mid{color:#b45309}
+/* weather effects cover the WHOLE theme: a fixed layer over the page
+   (above cards, below the chart modal), rain/snow falling the full viewport */
+.wxfx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:50}
+body.sunny .wxfx::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 18%,rgba(255,214,64,.32),rgba(255,214,64,0) 62%)}
 .wxdrop{position:absolute;top:-22px;width:2px;height:18px;background:linear-gradient(180deg,transparent,rgba(174,194,224,.95));animation:wxrain linear infinite}
-@keyframes wxrain{to{transform:translateY(230px)}}
+@keyframes wxrain{to{transform:translateY(110vh)}}
 .wxflake{position:absolute;top:-14px;background:#fff;border-radius:50%;box-shadow:0 0 6px rgba(255,255,255,.9);animation:wxSnow linear infinite}
-@keyframes wxSnow{to{transform:translateY(230px) translateX(18px)}}
+@keyframes wxSnow{to{transform:translateY(110vh) translateX(18px)}}
 .wxcloud{position:absolute;background:#fff;border-radius:999px;opacity:.92;filter:blur(1px)}
 .wxcloud::before,.wxcloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
 .wxcloud.c1{width:92px;height:26px;top:34px;left:8%;animation:wxdrift 26s linear infinite}
@@ -60,7 +61,9 @@ button{font-family:inherit;cursor:pointer;min-height:40px}
 .wxcloud.c2::before{width:34px;height:34px;top:-16px;left:12px}
 .wxcloud.c2::after{width:24px;height:24px;top:-10px;right:10px}
 @keyframes wxdrift{0%{transform:translateX(0)}50%{transform:translateX(26px)}100%{transform:translateX(0)}}
-.todaybar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 2px 0}
+.todaybar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 2px 0}
+/* left column: weather above, امروز button below; flex-end = left in RTL */
+.todaybar .today-left{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .todaybar .t{font-weight:800;font-size:16px}
 .todaybar .g{color:var(--muted);font-size:13px;font-family:"Public Sans",sans-serif;direction:ltr;text-align:left}
 .todaybtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 16px;font-weight:700;font-size:14px}

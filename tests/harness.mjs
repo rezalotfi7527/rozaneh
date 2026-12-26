@@ -329,9 +329,10 @@ renderCal();
   renderCal();
 }
 
-/* ---------- 13. Weather in the hero (2026-12-26) ----------
-   Compact overlay like the other calendar app: temperature, condition,
-   city, air quality over the hero image; rain/snow fall in the theme. */
+/* ---------- 13. Weather in the todaybar + whole-theme effects (2026-12-26) ----------
+   Moved out of the hero into the todaybar at the user's request (screenshot
+   2026-12-26); rain/snow/cloud/sun now cover the whole theme, so the state
+   class lives on <body>. City list: 31 provincial capitals + 10 counties. */
 {
   const { wmoToFa, aqiLabel, CITIES, renderWeather } = await import("../src/lib/weather.js");
   eq(wmoToFa(0)[0], "آفتابی", "wmo 0 = آفتابی");
@@ -347,18 +348,36 @@ renderCal();
   eq(aqiLabel(30)[0], "خوب", "AQI 30 = خوب");
   eq(aqiLabel(160)[0], "ناسالم", "AQI 160 = ناسالم");
   eq(CITIES[0].name, "تهران", "default city is Tehran");
-  eq(CITIES.length, 5, "5 Iranian cities");
+  eq(CITIES.length, 41, "41 cities: 31 provincial capitals + 10 counties");
+  ok(CITIES.some((c) => c.name === "کاشان"), "county Kashan is in the list");
+  ok(CITIES.some((c) => c.name === "زاهدان"), "capital Zahedan is in the list");
+  ok(CITIES.every((c) => c.lat >= 25 && c.lat <= 40 && c.lon >= 44 && c.lon <= 64),
+    "every city inside Iran bounds (lat 25-40, lon 44-64)");
   renderWeather({ temp: 7, code: 45, aqi: 160, city: "تهران" });
   eq(doc.getElementById("wxTemp").textContent, "۷°", "weather renders ۷°");
   eq(doc.getElementById("wxCond").textContent, "غبارآلود", "weather renders غبارآلود");
   ok(doc.getElementById("wxAqi").textContent.includes("ناسالم"), "weather renders ناسالم AQI");
-  eq(doc.getElementById("wx").hidden, false, "weather overlay unhidden after render");
-  ok(doc.getElementById("hero").classList.contains("cloudy"), "hero gets the cloudy state class");
+  eq(doc.getElementById("wx").hidden, false, "weather block unhidden after render");
+  ok(doc.body.classList.contains("cloudy"), "body gets the cloudy state class");
   ok(doc.getElementById("wxFx").innerHTML.includes("wxcloud"), "cloudy state builds drifting clouds");
   renderWeather({ temp: 2, code: 71, aqi: 40, city: "مشهد" });
-  ok(doc.getElementById("hero").classList.contains("snowy"), "hero switches to the snowy state");
+  ok(doc.body.classList.contains("snowy"), "body switches to the snowy state");
   ok(doc.getElementById("wxFx").innerHTML.includes("wxflake"), "snowy state builds snow flakes");
-  ok(!doc.getElementById("hero").classList.contains("cloudy"), "old state class removed on switch");
+  ok(!doc.body.classList.contains("cloudy"), "old state class removed on switch");
+  // layout: the wx block lives in the todaybar now, not in the hero; the
+  // effects layer is a direct child of <body> (fixed, whole-theme)
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf-8");
+  const heroSlice = html.slice(html.indexOf('<div class="hero"'), html.indexOf('class="todaybar"'));
+  ok(!heroSlice.includes('id="wx"'), "hero no longer contains the weather block");
+  ok(!heroSlice.includes('id="wxFx"'), "hero no longer contains the effects layer");
+  const wxAt = html.indexOf('id="wx"');
+  ok(wxAt > html.indexOf('class="todaybar"') && wxAt < html.indexOf('class="cal"'), "weather block sits inside the todaybar");
+  ok(html.includes('<body>\n<div class="wxfx" id="wxFx"></div>'), "effects layer is the first child of body");
+  const css = fs.readFileSync(path.join(ROOT, "styles.css"), "utf-8");
+  ok(css.includes(".wxfx{position:fixed"), "effects layer is position:fixed (whole theme)");
+  ok(css.includes("translateY(110vh)"), "rain/snow fall the full viewport height");
+  ok(css.includes("body.sunny .wxfx::before"), "sunny glow is on body, not the hero");
+  ok(!css.includes(".hero .wx{"), "no dead hero weather rules left in CSS");
 }
 
 console.log(`\nHARNESS: ${pass} passed, ${fail} failed`);
