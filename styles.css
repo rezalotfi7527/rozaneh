@@ -35,19 +35,22 @@ button{font-family:inherit;cursor:pointer;min-height:40px}
 .hero .sub{font-size:15px;font-weight:500;opacity:.96}
 .hero .nav{position:absolute;top:12px;inset-inline:12px;display:flex;justify-content:space-between}
 .hero .nav button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;font-size:22px;backdrop-filter:blur(4px)}
-/* weather back in the hero (top-left, below the nav buttons) — compact,
-   white bold text with a dark shadow so it reads over the hero image;
-   same Vazirmatn font as the rest of the app. The city <select> is a native
-   phone control, so its font is set explicitly too. Tapping the
+/* weather in the todaybar, on the left opposite the date (right in RTL) —
+   dark ink text on the light glass, no shadow (the hero version was white
+   text with a dark shadow over the photo). The city <select> keeps the
+   44px pill tap fix, restyled for light glass: dark ink text, a
+   translucent dark tint with a dark border, and a dark chevron (muted
+   grey, so it reads on the pill in the dark theme too). Tapping the
    temp/condition opens the forecast modal (see #wxTemp/#wxCond cursor
-   below). No weather-driven theme effects anymore. */
-.hero .wx{position:absolute;top:64px;left:16px;color:#fff;line-height:1.5;font-family:Vazirmatn,system-ui,sans-serif;text-shadow:0 1px 8px rgba(0,0,0,.55)}
-.hero .wx-row{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;font-family:Vazirmatn,system-ui,sans-serif}
-.hero .wx-row select{font-family:Vazirmatn,system-ui,sans-serif;font-size:14px;font-weight:700;color:#fff;min-height:44px;padding:6px 12px 6px 30px;cursor:pointer;text-shadow:0 1px 8px rgba(0,0,0,.55);background:rgba(255,255,255,.22) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat left 10px center/12px;border:1px solid rgba(255,255,255,.45);border-radius:999px;appearance:none;-webkit-appearance:none}
-.hero .wx-row select option{color:var(--ink)}
-.hero .wx-aqi{display:inline-block;margin-top:2px;font-size:12px;font-weight:700;color:#d33a2c;background:rgba(255,255,255,.85);border-radius:999px;padding:1px 8px}
-.hero .wx-aqi.ok{color:#12805c}
-.hero .wx-aqi.mid{color:#b45309}
+   below). No weather-driven theme effects. */
+.todaybar .wx{color:var(--ink);line-height:1.5;font-family:Vazirmatn,system-ui,sans-serif}
+.todaybar .wx-row{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;font-family:Vazirmatn,system-ui,sans-serif}
+.todaybar .wx-row select{font-family:Vazirmatn,system-ui,sans-serif;font-size:14px;font-weight:700;color:var(--ink);min-height:44px;padding:6px 12px 6px 30px;cursor:pointer;background:rgba(23,32,43,.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236b7684' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat left 10px center/12px;border:1px solid rgba(23,32,43,.22);border-radius:999px;appearance:none;-webkit-appearance:none}
+html.force-dark .todaybar .wx-row select{background-color:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}
+.todaybar .wx-row select option{color:var(--ink)}
+.todaybar .wx-aqi{display:inline-block;margin-top:2px;font-size:12px;font-weight:700;color:#d33a2c;background:rgba(255,255,255,.85);border-radius:999px;padding:1px 8px}
+.todaybar .wx-aqi.ok{color:#12805c}
+.todaybar .wx-aqi.mid{color:#b45309}
 #wxTemp,#wxCond{cursor:pointer}
 .todaybar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 2px 0}
 .todaybar .t{font-weight:800;font-size:16px}

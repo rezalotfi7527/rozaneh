@@ -1,5 +1,5 @@
-/* Live weather in the hero: a compact block (temperature, condition,
-   city, air quality) overlaid top-left on the hero image. Tapping the
+/* Live weather in the todaybar: a compact block (temperature, condition,
+   city, air quality) on the left, opposite the date on the right. Tapping the
    temperature/condition opens a 7-day + hourly forecast modal; tapping
    the city opens the city picker (a native <select>, one optgroup per
    province). The city list is the 5 biggest cities of each of the 31
@@ -411,7 +411,7 @@ export function initWeather(){
     var opts = function(list){ return list.map(function(c){ return '<option value="' + c.name + '">' + c.name + '</option>'; }).join(""); };
     sel.innerHTML = groups.map(function(g){ return '<optgroup label="' + g.prov + '">' + opts(g.list) + '</optgroup>'; }).join("");
     sel.value = currentCity().name;
-    /* the select sits in the hero right next to #wxTemp/#wxCond (tapping
+    /* the select sits in the todaybar right next to #wxTemp/#wxCond (tapping
        those opens the forecast modal): a tap on the select must open ONLY
        the city picker, never the forecast — stop the event here as a guard */
     sel.addEventListener("click", function(e){ e.stopPropagation(); });

@@ -329,13 +329,13 @@ renderCal();
   renderCal();
 }
 
-/* ---------- 13. Weather in the hero, 5 biggest cities per province, tappable city picker (2026-12-26) ----------
-   Weather stays in the hero (never moved again); the whole-theme
-   rain/snow/cloud effects are gone entirely — the theme never changes
-   with the weather. City picker: one optgroup per province (31 groups,
-   5 biggest cities each, Tehran first, provinces in Persian
-   alphabetical order, biggest city first inside each group). The city
-   <select> is a 44px frosted pill with a real chevron, so a finger tap
+/* ---------- 13. Weather in the todaybar (left, opposite the date), 5 biggest cities per province, tappable city picker (2026-12-26) ----------
+   Weather sits in the todaybar on the left, opposite the date on the
+   right; the whole-theme rain/snow/cloud effects are gone entirely — the
+   theme never changes with the weather. City picker: one optgroup per
+   province (31 groups, 5 biggest cities each, Tehran first, provinces in
+   Persian alphabetical order, biggest city first inside each group). The
+   city <select> is a 44px pill with a dark chevron, so a finger tap
    opens the city picker and never the forecast modal. */
 {
   const { wmoToFa, aqiLabel, CITIES, renderWeather, initWeather } = await import("../src/lib/weather.js");
@@ -461,17 +461,22 @@ renderCal();
   } finally {
     globalThis.fetch = realFetch13;
   }
-  // tap fix: the hero city select is a 44px frosted pill with a real chevron;
+  // tap fix: the todaybar city select is a 44px pill with a dark chevron;
   // openForecast stays bound only to temp/condition; the select stops propagation
   const wxSrc = fs.readFileSync(path.join(ROOT, "src/lib/weather.js"), "utf-8");
   const css = fs.readFileSync(path.join(ROOT, "styles.css"), "utf-8");
-  const selRuleStart = css.indexOf(".hero .wx-row select{");
-  const selRule = selRuleStart === -1 ? null : ["", css.slice(selRuleStart + ".hero .wx-row select{".length, css.indexOf("}", selRuleStart))];
-  ok(!!selRule, "hero city select rule exists");
+  const selRuleStart = css.indexOf(".todaybar .wx-row select{");
+  const selRule = selRuleStart === -1 ? null : ["", css.slice(selRuleStart + ".todaybar .wx-row select{".length, css.indexOf("}", selRuleStart))];
+  ok(!!selRule, "todaybar city select rule exists");
   ok(selRule[1].includes("min-height:44px"), "city select min-height is 44px");
   ok(selRule[1].includes("padding:6px 12px 6px 30px"), "city select has generous padding");
-  ok(selRule[1].includes("rgba(255,255,255,.22)"), "city select has a frosted translucent background");
+  ok(selRule[1].includes("rgba(23,32,43,.08)"), "city select has a translucent dark-tint background for light glass");
+  ok(selRule[1].includes("rgba(23,32,43,.22)"), "city select has a dark border for light glass");
   ok(selRule[1].includes("data:image/svg+xml"), "city select has a real chevron on the control");
+  ok(selRule[1].includes("stroke='%236b7684'"), "city select chevron is dark");
+  ok(selRule[1].includes("color:var(--ink)"), "city select uses dark ink text");
+  ok(!selRule[1].includes("color:#fff"), "city select has no white text");
+  ok(!selRule[1].includes("text-shadow"), "city select has no text-shadow on light glass");
   ok(selRule[1].includes("border-radius:999px"), "city select is a pill");
   ok(selRule[1].includes("appearance:none"), "city select hides the native arrow (custom chevron shows)");
   ok(!wxSrc.includes("⌄"), "no fake chevron anywhere in weather.js");
@@ -483,22 +488,30 @@ renderCal();
     "select stops click propagation");
   ok(wxSrc.includes('sel.addEventListener("touchstart", function(e){ e.stopPropagation(); })'),
     "select stops touchstart propagation");
-  // layout: the wx block is back inside the hero; the todaybar holds only
-  // the date; the effects layer is gone from the shell entirely
+  // layout: the wx block moved out of the hero into the todaybar, on the
+  // left opposite the date on the right (date first in RTL); the effects
+  // layer is gone from the shell entirely
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf-8");
   const heroSlice = html.slice(html.indexOf('<div class="hero"'), html.indexOf('class="todaybar"'));
-  ok(heroSlice.includes('id="wx"'), "weather block is back inside the hero");
+  ok(!heroSlice.includes('id="wx"'), "weather block moved out of the hero");
   const tbSlice = html.slice(html.indexOf('class="todaybar"'), html.indexOf('class="cal"'));
-  ok(!tbSlice.includes('id="wx"'), "todaybar no longer contains the weather block");
+  ok(tbSlice.includes('id="wx"'), "todaybar contains the weather block");
+  ok(tbSlice.indexOf('id="todayFa"') < tbSlice.indexOf('id="wx"'), "date first (right in RTL), weather second (left)");
   ok(!html.includes('id="wxFx"'), "no effects layer anywhere in the shell");
   ok(!html.includes('today-left'), "today-left wrapper removed");
   ok(!html.includes('id="goToday"'), "todaybar امروز button removed");
   ok(html.includes('id="goToday2"'), "go-to-date card امروز button still present");
-  ok(css.includes(".hero .wx{position:absolute;top:64px;left:16px;color:#fff"), "weather overlays the hero top-left in white");
-  ok(css.includes(".hero .wx-row{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700"), "hero weather row is 14px/700");
-  ok(css.includes(".hero .wx-row select{font-family:Vazirmatn,system-ui,sans-serif;font-size:14px"), "hero city select uses Vazirmatn explicitly");
+  ok(css.includes(".todaybar .wx{color:var(--ink)"), "todaybar weather uses dark ink text");
+  const wxRuleStart = css.indexOf(".todaybar .wx{");
+  const wxRule = wxRuleStart === -1 ? "" : css.slice(wxRuleStart, css.indexOf("}", wxRuleStart));
+  ok(wxRuleStart !== -1, "todaybar weather rule exists");
+  ok(!wxRule.includes("text-shadow"), "todaybar weather has no text-shadow");
+  ok(!wxRule.includes("color:#fff"), "todaybar weather has no white text");
+  ok(!wxRule.includes("position:absolute"), "todaybar weather is in normal flow, not overlaid");
+  ok(css.includes(".todaybar .wx-row{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700"), "todaybar weather row is 14px/700");
+  ok(css.includes(".todaybar .wx-row select{font-family:Vazirmatn,system-ui,sans-serif;font-size:14px"), "todaybar city select uses Vazirmatn explicitly");
   ok(css.includes("font-size:12px;font-weight:700;color:#d33a2c"), "AQI pill stays 12px");
-  ok(!css.includes(".todaybar .wx"), "no dead todaybar weather rules left in CSS");
+  ok(!css.includes(".hero .wx"), "no hero weather rules left in CSS");
   ok(!css.includes(".wxfx"), "no .wxfx rules left in CSS");
   ok(!css.includes("wxrain") && !css.includes("wxSnow") && !css.includes("wxcloud") && !css.includes("wxdrift"),
     "no weather-effect rules/keyframes left in CSS");
@@ -508,7 +521,7 @@ renderCal();
 }
 
 /* ---------- 14. Forecast: 7-day + hourly in a modal (2026-12-26) ----------
-   Tapping the hero weather opens the forecast modal; the calendar tab
+   Tapping the todaybar weather opens the forecast modal; the calendar tab
    itself gets nothing new. Data comes from the same Open-Meteo request as
    the current weather (daily + hourly fields). */
 {
