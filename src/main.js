@@ -13,6 +13,7 @@ import { initTabs } from "./components/Tabs.js";
 import { initChartModal } from "./components/ChartModal.js";
 import { initConverter } from "./components/Converter.js";
 import { refreshPrices } from "./lib/prices.js";
+import { initWeather } from "./lib/weather.js";
 
 initThemes();
 initGoToDate();
@@ -24,6 +25,7 @@ initChartModal();
 initConverter();
 
 renderToday(); renderCal(); renderPrices(); renderAdd();
+initWeather();
 refreshPrices();
 setInterval(refreshPrices, 10 * 60 * 1000);
 /* Service worker: after one online visit, the app opens offline too */

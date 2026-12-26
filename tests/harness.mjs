@@ -329,5 +329,37 @@ renderCal();
   renderCal();
 }
 
+/* ---------- 13. Weather in the hero (2026-12-26) ----------
+   Compact overlay like the other calendar app: temperature, condition,
+   city, air quality over the hero image; rain/snow fall in the theme. */
+{
+  const { wmoToFa, aqiLabel, CITIES, renderWeather } = await import("../src/lib/weather.js");
+  eq(wmoToFa(0)[0], "آفتابی", "wmo 0 = آفتابی");
+  eq(wmoToFa(0)[1], "sunny", "wmo 0 state sunny");
+  eq(wmoToFa(3)[0], "ابری", "wmo 3 = ابری");
+  eq(wmoToFa(3)[1], "cloudy", "wmo 3 state cloudy");
+  eq(wmoToFa(61)[0], "بارانی", "wmo 61 = بارانی");
+  eq(wmoToFa(61)[1], "rainy", "wmo 61 state rainy");
+  eq(wmoToFa(71)[0], "برفی", "wmo 71 = برفی");
+  eq(wmoToFa(71)[1], "snowy", "wmo 71 state snowy");
+  eq(wmoToFa(45)[0], "غبارآلود", "wmo 45 = غبارآلود");
+  eq(wmoToFa(45)[1], "cloudy", "wmo 45 state cloudy");
+  eq(aqiLabel(30)[0], "خوب", "AQI 30 = خوب");
+  eq(aqiLabel(160)[0], "ناسالم", "AQI 160 = ناسالم");
+  eq(CITIES[0].name, "تهران", "default city is Tehran");
+  eq(CITIES.length, 5, "5 Iranian cities");
+  renderWeather({ temp: 7, code: 45, aqi: 160, city: "تهران" });
+  eq(doc.getElementById("wxTemp").textContent, "۷°", "weather renders ۷°");
+  eq(doc.getElementById("wxCond").textContent, "غبارآلود", "weather renders غبارآلود");
+  ok(doc.getElementById("wxAqi").textContent.includes("ناسالم"), "weather renders ناسالم AQI");
+  eq(doc.getElementById("wx").hidden, false, "weather overlay unhidden after render");
+  ok(doc.getElementById("hero").classList.contains("cloudy"), "hero gets the cloudy state class");
+  ok(doc.getElementById("wxFx").innerHTML.includes("wxcloud"), "cloudy state builds drifting clouds");
+  renderWeather({ temp: 2, code: 71, aqi: 40, city: "مشهد" });
+  ok(doc.getElementById("hero").classList.contains("snowy"), "hero switches to the snowy state");
+  ok(doc.getElementById("wxFx").innerHTML.includes("wxflake"), "snowy state builds snow flakes");
+  ok(!doc.getElementById("hero").classList.contains("cloudy"), "old state class removed on switch");
+}
+
 console.log(`\nHARNESS: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

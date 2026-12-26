@@ -27,16 +27,18 @@
 
   <!-- ===== Calendar ===== -->
   <section id="panelCal" class="panel on" role="tabpanel" aria-labelledby="tabCal">
-    <div class="hero">
+    <div class="hero" id="hero">
       <div id="scene"></div>
       <div class="nav">
         <button id="prevM" aria-label="ماه قبل">›</button>
         <button id="nextM" aria-label="ماه بعد">‹</button>
       </div>
+      <div class="wxfx" id="wxFx"></div>
       <div class="cap">
         <div class="mname" id="heroMonth"></div>
         <div class="sub" id="heroSub"></div>
       </div>
+      <div class="wx" id="wx" hidden><div class="wx-row"><span id="wxTemp"></span> <span id="wxCond"></span><select id="wxCity" aria-label="شهر"></select></div><div class="wx-aqi" id="wxAqi"></div></div>
     </div>
 
     <div class="todaybar">
