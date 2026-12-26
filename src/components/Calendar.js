@@ -39,7 +39,11 @@ export function renderCal(){
 }
 
 export function initCalendar(){
-  $("goToday").addEventListener("click", function(){
+  /* The todaybar «امروز» button was removed (2026-12-26) — the go-to-date
+     card's own امروز button is now the only way to jump to today. Guard
+     the wiring so boot never throws on the missing element. */
+  var gt = $("goToday");
+  if (gt) gt.addEventListener("click", function(){
     state.view = { jy: state.todayJ.jy, jm: state.todayJ.jm };
     state.sel = { jy: state.todayJ.jy, jm: state.todayJ.jm, jd: state.todayJ.jd };
     renderCal();

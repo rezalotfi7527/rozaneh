@@ -332,7 +332,7 @@ renderCal();
 /* ---------- 13. Weather in the todaybar + whole-theme effects (2026-12-26) ----------
    Moved out of the hero into the todaybar at the user's request (screenshot
    2026-12-26); rain/snow/cloud/sun now cover the whole theme, so the state
-   class lives on <body>. City list: 31 provincial capitals + 10 counties. */
+   class lives on <body>. City list: ~120 Iranian cities and counties, Tehran first. */
 {
   const { wmoToFa, aqiLabel, CITIES, renderWeather } = await import("../src/lib/weather.js");
   eq(wmoToFa(0)[0], "آفتابی", "wmo 0 = آفتابی");
@@ -348,9 +348,11 @@ renderCal();
   eq(aqiLabel(30)[0], "خوب", "AQI 30 = خوب");
   eq(aqiLabel(160)[0], "ناسالم", "AQI 160 = ناسالم");
   eq(CITIES[0].name, "تهران", "default city is Tehran");
-  eq(CITIES.length, 41, "41 cities: 31 provincial capitals + 10 counties");
+  ok(CITIES.length >= 120, "at least 120 cities and counties", "count " + CITIES.length);
   ok(CITIES.some((c) => c.name === "کاشان"), "county Kashan is in the list");
   ok(CITIES.some((c) => c.name === "زاهدان"), "capital Zahedan is in the list");
+  ok(CITIES.some((c) => c.name === "قائن"), "county Qaen is in the list");
+  ok(CITIES.some((c) => c.name === "چابهار"), "county Chabahar is in the list");
   ok(CITIES.every((c) => c.lat >= 25 && c.lat <= 40 && c.lon >= 44 && c.lon <= 64),
     "every city inside Iran bounds (lat 25-40, lon 44-64)");
   renderWeather({ temp: 7, code: 45, aqi: 160, city: "تهران" });
@@ -378,6 +380,114 @@ renderCal();
   ok(css.includes("translateY(110vh)"), "rain/snow fall the full viewport height");
   ok(css.includes("body.sunny .wxfx::before"), "sunny glow is on body, not the hero");
   ok(!css.includes(".hero .wx{"), "no dead hero weather rules left in CSS");
+  // 2026-12-26 (later): the امروز button is gone from the todaybar — the
+  // go-to-date card's own امروز button is the only way to jump to today —
+  // and the weather block is smaller and in the app's Vazirmatn font.
+  ok(!html.includes('id="goToday"'), "todaybar امروز button removed");
+  ok(html.includes('id="goToday2"'), "go-to-date card امروز button still present");
+  ok(css.includes(".todaybar .wx-row{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700"), "weather row is 14px/700 now (was 16/800)");
+  ok(css.includes(".todaybar .wx{color:var(--ink);line-height:1.5;font-family:Vazirmatn,system-ui,sans-serif}"), "weather block uses Vazirmatn explicitly");
+  ok(css.includes(".todaybar .wx-row select{font-family:Vazirmatn,system-ui,sans-serif;font-size:14px"), "city select uses Vazirmatn explicitly (native control rendered in system font)");
+  ok(css.includes("font-size:12px;font-weight:700;color:#d33a2c"), "AQI pill is 12px now (was 13)");
+  ok(!css.includes(".todaybtn{"), "dead .todaybtn rule removed");
+}
+
+/* ---------- 14. Forecast: 7-day + hourly in a modal (2026-12-26) ----------
+   Tapping the todaybar weather opens the forecast modal; the calendar tab
+   itself gets nothing new. Data comes from the same Open-Meteo request as
+   the current weather (daily + hourly fields). */
+{
+  const { parseForecast, openForecast, closeForecast, initForecastModal, cacheForecast, getForecast, refreshWeather } = await import("../src/lib/weather.js");
+  // fake Open-Meteo response: "now" 2026-12-26T15:30 (a Saturday), 7 daily
+  // entries, 48 hourly entries from midnight
+  const dailyTime = [], dailyMax = [], dailyMin = [], dailyCode = [], dailyPop = [];
+  const base = new Date(2026, 11, 26);
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(base.getTime() + i * 864e5);
+    dailyTime.push(d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"));
+    dailyMax.push(8 - i); dailyMin.push(2 - i);
+    dailyCode.push([3, 61, 0, 71, 2, 1, 3][i]);
+    dailyPop.push([10, 80, 0, 60, null, 20, 5][i]);
+  }
+  const hourlyTime = [], hourlyTemp = [], hourlyCode = [], hourlyPop = [];
+  for (let i = 0; i < 48; i++) {
+    const d = new Date(base.getTime() + i * 36e5);
+    hourlyTime.push(d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + "T" + String(d.getHours()).padStart(2, "0") + ":00");
+    hourlyTemp.push(2 + (i % 5)); hourlyCode.push(i % 3 === 0 ? 61 : 3); hourlyPop.push(10);
+  }
+  const fcJson = {
+    current: { time: "2026-12-26T15:30", temperature_2m: 2, weather_code: 3 },
+    daily: { time: dailyTime, temperature_2m_max: dailyMax, temperature_2m_min: dailyMin, weather_code: dailyCode, precipitation_probability_max: dailyPop },
+    hourly: { time: hourlyTime, temperature_2m: hourlyTemp, weather_code: hourlyCode, precipitation_probability: hourlyPop },
+  };
+  const parsed = parseForecast(fcJson);
+  eq(parsed.days.length, 7, "forecast parses 7 days");
+  eq(parsed.days[0].weekday, "شنبه", "2026-12-26 is a Saturday (شنبه)");
+  eq(parsed.days[0].jDay, "۵", "2026-12-26 is 5 Dey");
+  eq(parsed.days[0].jMonth, "دی", "2026-12-26 is in Dey");
+  eq(parsed.days[1].weekday, "یکشنبه", "next day is یکشنبه");
+  eq(parsed.days[1].code, 61, "day 2 code 61 (rainy)");
+  eq(parsed.hours.length, 24, "forecast takes the next 24 hours");
+  eq(parsed.hours[0].time, "2026-12-26T16:00", "first hour is 16:00 (first >= now 15:30)");
+  eq(parsed.hours[0].hour, "۱۶", "first hour label is ۱۶");
+  eq(parsed.hours[23].time, "2026-12-27T15:00", "last hour is 15:00 next day");
+  eq(parseForecast({ daily: { time: ["2026-12-26"], temperature_2m_max: [5], temperature_2m_min: [1], weather_code: [0], precipitation_probability_max: [0] } }).hours.length, 0, "no hourly array → no hours, no throw");
+  eq(parseForecast(null), null, "parseForecast(null) → null, no throw");
+  // modal markup lives outside the calendar tab
+  const html14 = fs.readFileSync(path.join(ROOT, "index.html"), "utf-8");
+  ok(html14.includes('id="fcModal"'), "forecast modal exists in the shell");
+  ok(html14.includes('id="fcClose"') && html14.includes('id="fcDays"') && html14.includes('id="fcHours"'), "forecast modal has close, days and hours elements");
+  ok(html14.includes("برای دیدن پیش‌بینی به اینترنت نیاز است"), "offline note text exists in the shell");
+  const calPanel = html14.slice(html14.indexOf('id="panelCal"'), html14.indexOf('id="panelSet"'));
+  ok(!calPanel.includes("fcDays") && !calPanel.includes("fcModal"), "no forecast markup inside the calendar tab");
+  // open / render / close with cached data
+  initForecastModal();
+  cacheForecast(parsed, "تهران");
+  openForecast();
+  ok(doc.getElementById("fcModal").classList.contains("on"), "forecast modal opens");
+  ok(doc.getElementById("fcCity").textContent.includes("تهران"), "forecast header names the city");
+  const daysHtml = doc.getElementById("fcDays").innerHTML;
+  ok(daysHtml.includes("شنبه") && daysHtml.includes("بارانی"), "7-day list renders weekday + WMO label");
+  ok(daysHtml.includes("۵ دی"), "7-day list renders the Jalali date");
+  ok((daysHtml.match(/class="fcDay"/g) || []).length === 7, "7 day rows rendered");
+  const hoursHtml = doc.getElementById("fcHours").innerHTML;
+  ok((hoursHtml.match(/class="fcHour"/g) || []).length === 24, "24 hourly blocks rendered");
+  ok(hoursHtml.includes("۱۶"), "hourly strip starts at ۱۶");
+  // tapping the temperature opens the forecast
+  closeForecast();
+  doc.getElementById("wxTemp").click();
+  ok(doc.getElementById("fcModal").classList.contains("on"), "tapping the temperature opens the forecast");
+  // Escape closes it
+  doc.dispatchKey("Escape");
+  ok(!doc.getElementById("fcModal").classList.contains("on"), "Escape closes the forecast modal");
+  // backdrop click closes it
+  openForecast();
+  doc.getElementById("fcModal").click();
+  ok(!doc.getElementById("fcModal").classList.contains("on"), "backdrop click closes the forecast modal");
+  // offline with no cached forecast: a short note, no throw
+  cacheForecast(null, null);
+  openForecast();
+  ok(doc.getElementById("fcModal").classList.contains("on"), "modal still opens offline with no cache");
+  eq(doc.getElementById("fcNote").hidden, false, "offline note is shown with no cached forecast");
+  closeForecast();
+  // city change refreshes the forecast for the new city (stubbed fetch)
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    if (String(url).includes("air-quality")) return { ok: true, json: async () => ({ current: { us_aqi: 124 } }) };
+    return { ok: true, json: async () => fcJson };
+  };
+  try {
+    localStorage.setItem("rozaneh-wx-city", "مشهد");
+    await refreshWeather();
+    const got = getForecast();
+    eq(got.city, "مشهد", "city change refreshes the forecast for the new city");
+    ok(got.forecast && got.forecast.days.length === 7, "refreshed forecast has 7 days");
+    const cached = JSON.parse(localStorage.getItem("rozaneh-wx-cache"));
+    ok(cached.forecast && cached.forecast.days.length === 7, "forecast is cached with the current weather");
+  } finally {
+    globalThis.fetch = realFetch;
+    localStorage.removeItem("rozaneh-wx-city");
+  }
 }
 
 console.log(`\nHARNESS: ${pass} passed, ${fail} failed`);

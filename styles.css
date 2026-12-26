@@ -36,14 +36,18 @@ button{font-family:inherit;cursor:pointer;min-height:40px}
 .hero .nav{position:absolute;top:12px;inset-inline:12px;display:flex;justify-content:space-between}
 .hero .nav button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;font-size:22px;backdrop-filter:blur(4px)}
 /* weather in the todaybar — compact, dark text on the page (no longer
-   over the hero image); the left column stacks weather above the امروز button */
-.todaybar .wx{color:var(--ink);line-height:1.5}
-.todaybar .wx-row{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:800}
-.todaybar .wx-row select{font-family:inherit;font-size:15px;font-weight:800;color:var(--ink);background:transparent;border:0;padding:0;cursor:pointer}
+   over the hero image); same Vazirmatn font as the rest of the app, small
+   enough to fit on two lines. The city <select> is a native phone control,
+   so its font is set explicitly too. Tapping the temp/condition opens the
+   forecast modal (see #wxTemp/#wxCond cursor below). */
+.todaybar .wx{color:var(--ink);line-height:1.5;font-family:Vazirmatn,system-ui,sans-serif}
+.todaybar .wx-row{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;font-family:Vazirmatn,system-ui,sans-serif}
+.todaybar .wx-row select{font-family:Vazirmatn,system-ui,sans-serif;font-size:14px;font-weight:700;color:var(--ink);background:transparent;border:0;padding:0;cursor:pointer}
 .todaybar .wx-row select option{color:var(--ink)}
-.todaybar .wx-aqi{display:inline-block;margin-top:2px;font-size:13px;font-weight:800;color:#d33a2c;background:rgba(255,255,255,.85);border-radius:999px;padding:1px 10px}
+.todaybar .wx-aqi{display:inline-block;margin-top:2px;font-size:12px;font-weight:700;color:#d33a2c;background:rgba(255,255,255,.85);border-radius:999px;padding:1px 8px}
 .todaybar .wx-aqi.ok{color:#12805c}
 .todaybar .wx-aqi.mid{color:#b45309}
+#wxTemp,#wxCond{cursor:pointer}
 /* weather effects cover the WHOLE theme: a fixed layer over the page
    (above cards, below the chart modal), rain/snow falling the full viewport */
 .wxfx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:50}
@@ -62,13 +66,28 @@ body.sunny .wxfx::before{content:"";position:absolute;inset:0;background:radial-
 .wxcloud.c2::after{width:24px;height:24px;top:-10px;right:10px}
 @keyframes wxdrift{0%{transform:translateX(0)}50%{transform:translateX(26px)}100%{transform:translateX(0)}}
 .todaybar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 2px 0}
-/* left column: weather above, امروز button below; flex-end = left in RTL */
+/* left column: just the weather now (the امروز button was removed 2026-12-26);
+   flex-end = left in RTL */
 .todaybar .today-left{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .todaybar .t{font-weight:800;font-size:16px}
 .todaybar .g{color:var(--muted);font-size:13px;font-family:"Public Sans",sans-serif;direction:ltr;text-align:left}
-.todaybtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 16px;font-weight:700;font-size:14px}
 
-/* calendar grid */
+/* forecast modal (same frosted chart-modal shell, its own content) */
+.fcTitle{font-family:Lalezar,Vazirmatn,sans-serif;font-size:26px;line-height:1.2;color:var(--ink)}
+.fcCity{color:var(--muted);font-size:14px;margin:2px 0 12px}
+.fcNote{color:var(--muted);font-size:14px;background:var(--chip);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.fcDay{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.fcDay .fcWd{font-weight:800;width:66px;flex:none}
+.fcDay .fcDate{color:var(--muted);flex:none}
+.fcDay .fcLab{flex:1}
+.fcDay .fcPop{color:var(--muted);font-size:13px;flex:none}
+.fcDay .fcTmp{font-weight:800;flex:none}
+.fcHoursTitle{font-weight:800;font-size:15px;margin:14px 0 8px}
+.fcHours{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.fcHour{flex:none;min-width:58px;text-align:center;background:var(--chip);border-radius:12px;padding:8px 4px;font-size:13px;display:flex;flex-direction:column;gap:2px}
+.fcHour .fcH{font-weight:800}
+.fcHour .fcL{color:var(--muted);font-size:12px}
+.fcHour b{font-size:15px}
 .cal{background:rgba(255,255,255,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.6);border-radius:24px;box-shadow:var(--shadow);padding:14px 10px 10px;margin-top:12px}
 .dow,.grid{display:grid;grid-template-columns:repeat(7,1fr)}
 .dow div{text-align:center;color:var(--muted);font-size:13px;font-weight:700;padding:4px 0 8px}

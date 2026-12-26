@@ -1,5 +1,5 @@
 /* Rozaneh service worker — makes the app open offline after one online visit */
-var CACHE='rozaneh-v7';
+var CACHE='rozaneh-v8';
 var ASSETS=['./','index.html','styles.css','manifest.json','icon.svg',
   'src/main.js','src/state.js','src/assets.js',
   'src/lib/dom.js','src/lib/jalaali.js','src/lib/hijri.js','src/lib/format.js',

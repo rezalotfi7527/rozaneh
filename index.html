@@ -47,7 +47,6 @@
       </div>
       <div class="today-left">
         <div class="wx" id="wx" hidden><div class="wx-row"><span id="wxTemp"></span> <span id="wxCond"></span><select id="wxCity" aria-label="شهر"></select></div><div class="wx-aqi" id="wxAqi"></div></div>
-        <button class="todaybtn" id="goToday">امروز</button>
       </div>
     </div>
 
@@ -148,6 +147,18 @@
     <svg id="chartSvg" viewBox="0 0 600 220" role="img" aria-label="Price chart"></svg>
     <div class="chartStats" id="chartStats"></div>
     <div class="chartNote" id="chartNote"></div>
+  </div>
+</div>
+
+<div class="chartModal" id="fcModal" aria-hidden="true">
+  <div class="chartBox">
+    <button class="chartClose" id="fcClose" aria-label="Close">×</button>
+    <div class="fcTitle">پیش‌بینی آب‌وهوا</div>
+    <div class="fcCity" id="fcCity"></div>
+    <div class="fcNote" id="fcNote" hidden>برای دیدن پیش‌بینی به اینترنت نیاز است؛ وقتی آنلاین شدی، دوباره بازش کن.</div>
+    <div class="fcDays" id="fcDays"></div>
+    <div class="fcHoursTitle" id="fcHoursTitle">ساعت‌های آینده</div>
+    <div class="fcHours" id="fcHours"></div>
   </div>
 </div>
 <script type="module" src="src/main.js"></script>
