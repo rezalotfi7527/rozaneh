@@ -329,11 +329,14 @@ renderCal();
   renderCal();
 }
 
-/* ---------- 13. Weather back in the hero, no theme effects, grouped cities (2026-12-26) ----------
-   Moved back into the hero at the user's request (screenshot 2026-12-26);
-   the whole-theme rain/snow/cloud effects are gone entirely — the theme
-   never changes with the weather. City picker groups: استان‌ها (31
-   provincial capitals, Tehran first) then شهرستان‌ها (91 counties). */
+/* ---------- 13. Weather in the hero, 5 biggest cities per province, tappable city picker (2026-12-26) ----------
+   Weather stays in the hero (never moved again); the whole-theme
+   rain/snow/cloud effects are gone entirely — the theme never changes
+   with the weather. City picker: one optgroup per province (31 groups,
+   5 biggest cities each, Tehran first, provinces in Persian
+   alphabetical order, biggest city first inside each group). The city
+   <select> is a 44px frosted pill with a real chevron, so a finger tap
+   opens the city picker and never the forecast modal. */
 {
   const { wmoToFa, aqiLabel, CITIES, renderWeather, initWeather } = await import("../src/lib/weather.js");
   eq(wmoToFa(0)[0], "آفتابی", "wmo 0 = آفتابی");
@@ -348,14 +351,74 @@ renderCal();
   eq(wmoToFa(45)[1], "cloudy", "wmo 45 state cloudy");
   eq(aqiLabel(30)[0], "خوب", "AQI 30 = خوب");
   eq(aqiLabel(160)[0], "ناسالم", "AQI 160 = ناسالم");
+  // the 5-biggest-per-province list, in CITIES order
+  const PROV_ORDER = ["تهران", "آذربایجان شرقی", "آذربایجان غربی", "اردبیل", "اصفهان", "البرز", "ایلام", "بوشهر", "چهارمحال و بختیاری", "خراسان جنوبی", "خراسان رضوی", "خراسان شمالی", "خوزستان", "زنجان", "سمنان", "سیستان و بلوچستان", "فارس", "قزوین", "قم", "کردستان", "کرمان", "کرمانشاه", "کهگیلویه و بویراحمد", "گلستان", "گیلان", "لرستان", "مازندران", "مرکزی", "هرمزگان", "همدان", "یزد"];
+  const EXPECTED = {
+    "تهران": ["تهران", "اسلامشهر", "شهریار", "شهر قدس", "ملارد"],
+    "آذربایجان شرقی": ["تبریز", "مراغه", "مرند", "میانه", "اهر"],
+    "آذربایجان غربی": ["ارومیه", "خوی", "بوکان", "مهاباد", "میاندوآب"],
+    "اردبیل": ["اردبیل", "مشگین‌شهر", "خلخال", "گرمی", "پارس‌آباد"],
+    "اصفهان": ["اصفهان", "کاشان", "خمینی‌شهر", "نجف‌آباد", "شاهین‌شهر"],
+    "البرز": ["کرج", "فردیس", "نظرآباد", "محمدشهر", "ماهدشت"],
+    "ایلام": ["ایلام", "دهلران", "ایوان", "مهران", "دره‌شهر"],
+    "بوشهر": ["بوشهر", "برازجان", "گناوه", "کنگان", "خورموج"],
+    "چهارمحال و بختیاری": ["شهرکرد", "بروجن", "فارسان", "فرخ‌شهر", "لردگان"],
+    "خراسان جنوبی": ["بیرجند", "قائن", "طبس", "فردوس", "نهبندان"],
+    "خراسان رضوی": ["مشهد", "نیشابور", "سبزوار", "تربت حیدریه", "کاشمر"],
+    "خراسان شمالی": ["بجنورد", "شیروان", "اسفراین", "آشخانه", "جاجرم"],
+    "خوزستان": ["اهواز", "دزفول", "آبادان", "اندیمشک", "خرمشهر"],
+    "زنجان": ["زنجان", "ابهر", "خرمدره", "قیدار", "هیدج"],
+    "سمنان": ["سمنان", "شاهرود", "دامغان", "گرمسار", "مهدی‌شهر"],
+    "سیستان و بلوچستان": ["زاهدان", "زابل", "ایرانشهر", "چابهار", "سراوان"],
+    "فارس": ["شیراز", "مرودشت", "جهرم", "فسا", "کازرون"],
+    "قزوین": ["قزوین", "الوند", "تاکستان", "محمدیه", "آبیک"],
+    "قم": ["قم", "قنوات", "جعفریه", "کهک", "دستجرد"],
+    "کردستان": ["سنندج", "سقز", "مریوان", "بانه", "قروه"],
+    "کرمان": ["کرمان", "سیرجان", "رفسنجان", "جیرفت", "بم"],
+    "کرمانشاه": ["کرمانشاه", "اسلام‌آباد غرب", "کنگاور", "سرپل ذهاب", "هرسین"],
+    "کهگیلویه و بویراحمد": ["یاسوج", "دوگنبدان", "دهدشت", "لیکک", "چرام"],
+    "گلستان": ["گرگان", "گنبد کاووس", "بندر ترکمن", "علی‌آباد کتول", "آزادشهر"],
+    "گیلان": ["رشت", "بندرانزلی", "لاهیجان", "لنگرود", "تالش"],
+    "لرستان": ["خرم‌آباد", "بروجرد", "دورود", "الیگودرز", "کوهدشت"],
+    "مازندران": ["ساری", "آمل", "بابل", "قائم‌شهر", "بهشهر"],
+    "مرکزی": ["اراک", "ساوه", "خمین", "محلات", "دلیجان"],
+    "هرمزگان": ["بندرعباس", "میناب", "بندر لنگه", "قشم", "کیش"],
+    "همدان": ["همدان", "ملایر", "نهاوند", "اسدآباد", "تویسرکان"],
+    "یزد": ["یزد", "میبد", "اردکان", "بافق", "مهریز"]
+  };
   eq(CITIES[0].name, "تهران", "default city is Tehran");
-  eq(CITIES.length, 122, "122 cities and counties in total");
+  eq(CITIES.length, 155, "155 cities in total (5 per province)");
   eq(CITIES.filter((c) => c.cap).length, 31, "31 provincial capitals");
-  eq(CITIES.filter((c) => !c.cap).length, 91, "91 counties");
-  ok(CITIES.some((c) => c.name === "کاشان"), "county Kashan is in the list");
-  ok(CITIES.some((c) => c.name === "زاهدان"), "capital Zahedan is in the list");
-  ok(CITIES.some((c) => c.name === "قائن"), "county Qaen is in the list");
-  ok(CITIES.some((c) => c.name === "چابهار"), "county Chabahar is in the list");
+  eq(new Set(CITIES.map((c) => c.prov)).size, 31, "31 provinces");
+  eq(JSON.stringify([...new Set(CITIES.map((c) => c.prov))]), JSON.stringify(PROV_ORDER),
+    "province groups in order (Tehran first, then alphabetical)");
+  // proper Persian alphabetical order of the province names after Tehran
+  // (2026-12-26 fix: a plain code-unit sort wrongly put پ/چ/ک/گ at the end)
+  const FA_ALPHA = "آابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی";
+  const faKey = (n) => [...n.replace(/[‌ ]/g, "").replace(/ي/g, "ی").replace(/ك/g, "ک")]
+    .map((ch) => FA_ALPHA.indexOf(ch));
+  const faCmp = (a, b) => {
+    const ka = faKey(a), kb = faKey(b);
+    for (let i = 0; i < Math.max(ka.length, kb.length); i++) {
+      const d = (ka[i] ?? -1) - (kb[i] ?? -1);
+      if (d) return d;
+    }
+    return 0;
+  };
+  const sortedProperly = (arr) => arr.every((n, i) => i === 0 || faCmp(arr[i - 1], n) <= 0);
+  ok(sortedProperly(PROV_ORDER.slice(1)), "province names after Tehran in proper Persian alphabetical order");
+  for (const prov of PROV_ORDER) {
+    const group = CITIES.filter((c) => c.prov === prov).map((c) => c.name);
+    eq(group.length, 5, prov + " has exactly 5 cities");
+    eq(JSON.stringify(group), JSON.stringify(EXPECTED[prov]), prov + " lists its 5 biggest cities, biggest first");
+    const cap = CITIES.find((c) => c.prov === prov && c.cap);
+    ok(!!cap, prov + " has a capital");
+    eq(group[0], cap.name, "capital is first in " + prov);
+  }
+  ok(CITIES.some((c) => c.name === "کاشان"), "Kashan is in the list");
+  ok(CITIES.some((c) => c.name === "زاهدان"), "Zahedan is in the list");
+  ok(CITIES.some((c) => c.name === "قائن"), "Qaen is in the list");
+  ok(CITIES.some((c) => c.name === "چابهار"), "Chabahar is in the list");
   ok(CITIES.every((c) => c.lat >= 25 && c.lat <= 40 && c.lon >= 44 && c.lon <= 64),
     "every city inside Iran bounds (lat 25-40, lon 44-64)");
   renderWeather({ temp: 7, code: 45, aqi: 160, city: "تهران" });
@@ -367,7 +430,7 @@ renderCal();
   renderWeather({ temp: 2, code: 71, aqi: 40, city: "مشهد" });
   ok(!["sunny", "cloudy", "rainy", "snowy"].some((s) => doc.body.classList.contains(s)),
     "renderWeather sets no body state class anymore");
-  // city picker: exactly two optgroups, capitals first (Tehran first), then counties
+  // city picker: exactly 31 province optgroups, 5 cities each, in order
   const realFetch13 = globalThis.fetch;
   globalThis.fetch = async (url) => {
     if (String(url).includes("air-quality")) return { ok: true, json: async () => ({ current: { us_aqi: 124 } }) };
@@ -381,40 +444,45 @@ renderCal();
     initWeather();
     await sleep(100);
     const selHtml = doc.getElementById("wxCity").innerHTML;
-    eq((selHtml.match(/<optgroup/g) || []).length, 2, "select has exactly two optgroups");
-    const capGroup = selHtml.match(/<optgroup label="استان‌ها">([\s\S]*?)<\/optgroup>/);
-    const ctyGroup = selHtml.match(/<optgroup label="شهرستان‌ها">([\s\S]*?)<\/optgroup>/);
-    ok(!!capGroup && !!ctyGroup, "optgroup labels are استان‌ها and شهرستان‌ها");
+    eq((selHtml.match(/<optgroup/g) || []).length, 31, "select has exactly 31 optgroups");
+    const labels = [...selHtml.matchAll(/<optgroup label="([^"]+)">/g)].map((m) => m[1]);
+    eq(JSON.stringify(labels), JSON.stringify(PROV_ORDER), "optgroup labels are the 31 province names in order");
     const names = (s) => [...s.matchAll(/value="([^"]+)"/g)].map((m) => m[1]);
-    eq(names(capGroup[1]).length, 31, "استان‌ها group has 31 options");
-    eq(names(ctyGroup[1]).length, 91, "شهرستان‌ها group has 91 options");
-    eq(names(capGroup[1])[0], "تهران", "Tehran is the first option in استان‌ها");
-    eq(JSON.stringify(names(capGroup[1])), JSON.stringify(CITIES.filter((c) => c.cap).map((c) => c.name)),
-      "capitals group follows CITIES order (Tehran first, then alphabetical)");
-    eq(JSON.stringify(names(ctyGroup[1])), JSON.stringify(CITIES.filter((c) => !c.cap).map((c) => c.name)),
-      "counties group follows CITIES order");
-    // proper Persian alphabetical order inside each group (2026-12-26 fix:
-    // a plain code-unit sort had put پ/چ/ک/گ cities at the end of the list)
-    const FA_ALPHA = "آابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی";
-    const faKey = (n) => [...n.replace(/[‌ ]/g, "").replace(/ي/g, "ی").replace(/ك/g, "ک")]
-      .map((ch) => FA_ALPHA.indexOf(ch));
-    const faCmp = (a, b) => {
-      const ka = faKey(a), kb = faKey(b);
-      for (let i = 0; i < Math.max(ka.length, kb.length); i++) {
-        const d = (ka[i] ?? -1) - (kb[i] ?? -1);
-        if (d) return d;
-      }
-      return 0;
-    };
-    const sortedProperly = (arr) => arr.every((n, i) => i === 0 || faCmp(arr[i - 1], n) <= 0);
-    ok(sortedProperly(names(capGroup[1]).slice(1)), "استان‌ها group in proper Persian alphabetical order (after Tehran)");
-    ok(sortedProperly(names(ctyGroup[1])), "شهرستان‌ها group in proper Persian alphabetical order");
-    ok(names(ctyGroup[1]).indexOf("کاشان") < names(ctyGroup[1]).indexOf("لار"), "کاشان sits before لار, not at the end");
-    ok(names(ctyGroup[1]).indexOf("چابهار") < names(ctyGroup[1]).indexOf("خاش"), "چابهار sits before خاش, not at the end");
-    eq(names(selHtml).length, 122, "122 options in total");
+    eq(names(selHtml).length, 155, "155 options in total");
+    eq(names(selHtml)[0], "تهران", "Tehran is the first option overall");
+    for (const prov of PROV_ORDER) {
+      const open = selHtml.indexOf('<optgroup label="' + prov + '">');
+      ok(open !== -1, "optgroup present for " + prov);
+      const inner = selHtml.slice(open, selHtml.indexOf("</optgroup>", open));
+      eq(names(inner).length, 5, prov + " optgroup has 5 options");
+      eq(JSON.stringify(names(inner)), JSON.stringify(EXPECTED[prov]), prov + " optgroup lists its 5 cities in order");
+    }
+    ok(!selHtml.includes("⌄"), "no fake chevron in any option label");
   } finally {
     globalThis.fetch = realFetch13;
   }
+  // tap fix: the hero city select is a 44px frosted pill with a real chevron;
+  // openForecast stays bound only to temp/condition; the select stops propagation
+  const wxSrc = fs.readFileSync(path.join(ROOT, "src/lib/weather.js"), "utf-8");
+  const css = fs.readFileSync(path.join(ROOT, "styles.css"), "utf-8");
+  const selRuleStart = css.indexOf(".hero .wx-row select{");
+  const selRule = selRuleStart === -1 ? null : ["", css.slice(selRuleStart + ".hero .wx-row select{".length, css.indexOf("}", selRuleStart))];
+  ok(!!selRule, "hero city select rule exists");
+  ok(selRule[1].includes("min-height:44px"), "city select min-height is 44px");
+  ok(selRule[1].includes("padding:6px 12px 6px 30px"), "city select has generous padding");
+  ok(selRule[1].includes("rgba(255,255,255,.22)"), "city select has a frosted translucent background");
+  ok(selRule[1].includes("data:image/svg+xml"), "city select has a real chevron on the control");
+  ok(selRule[1].includes("border-radius:999px"), "city select is a pill");
+  ok(selRule[1].includes("appearance:none"), "city select hides the native arrow (custom chevron shows)");
+  ok(!wxSrc.includes("⌄"), "no fake chevron anywhere in weather.js");
+  eq(wxSrc.split('addEventListener("click", openForecast)').length - 1, 2,
+    "openForecast bound exactly twice (temp + condition)");
+  ok(wxSrc.includes('t.addEventListener("click", openForecast)'), "openForecast bound to wxTemp");
+  ok(wxSrc.includes('c.addEventListener("click", openForecast)'), "openForecast bound to wxCond");
+  ok(wxSrc.includes('sel.addEventListener("click", function(e){ e.stopPropagation(); })'),
+    "select stops click propagation");
+  ok(wxSrc.includes('sel.addEventListener("touchstart", function(e){ e.stopPropagation(); })'),
+    "select stops touchstart propagation");
   // layout: the wx block is back inside the hero; the todaybar holds only
   // the date; the effects layer is gone from the shell entirely
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf-8");
@@ -426,7 +494,6 @@ renderCal();
   ok(!html.includes('today-left'), "today-left wrapper removed");
   ok(!html.includes('id="goToday"'), "todaybar امروز button removed");
   ok(html.includes('id="goToday2"'), "go-to-date card امروز button still present");
-  const css = fs.readFileSync(path.join(ROOT, "styles.css"), "utf-8");
   ok(css.includes(".hero .wx{position:absolute;top:64px;left:16px;color:#fff"), "weather overlays the hero top-left in white");
   ok(css.includes(".hero .wx-row{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700"), "hero weather row is 14px/700");
   ok(css.includes(".hero .wx-row select{font-family:Vazirmatn,system-ui,sans-serif;font-size:14px"), "hero city select uses Vazirmatn explicitly");
