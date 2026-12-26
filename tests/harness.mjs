@@ -393,6 +393,24 @@ renderCal();
       "capitals group follows CITIES order (Tehran first, then alphabetical)");
     eq(JSON.stringify(names(ctyGroup[1])), JSON.stringify(CITIES.filter((c) => !c.cap).map((c) => c.name)),
       "counties group follows CITIES order");
+    // proper Persian alphabetical order inside each group (2026-12-26 fix:
+    // a plain code-unit sort had put پ/چ/ک/گ cities at the end of the list)
+    const FA_ALPHA = "آابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی";
+    const faKey = (n) => [...n.replace(/[‌ ]/g, "").replace(/ي/g, "ی").replace(/ك/g, "ک")]
+      .map((ch) => FA_ALPHA.indexOf(ch));
+    const faCmp = (a, b) => {
+      const ka = faKey(a), kb = faKey(b);
+      for (let i = 0; i < Math.max(ka.length, kb.length); i++) {
+        const d = (ka[i] ?? -1) - (kb[i] ?? -1);
+        if (d) return d;
+      }
+      return 0;
+    };
+    const sortedProperly = (arr) => arr.every((n, i) => i === 0 || faCmp(arr[i - 1], n) <= 0);
+    ok(sortedProperly(names(capGroup[1]).slice(1)), "استان‌ها group in proper Persian alphabetical order (after Tehran)");
+    ok(sortedProperly(names(ctyGroup[1])), "شهرستان‌ها group in proper Persian alphabetical order");
+    ok(names(ctyGroup[1]).indexOf("کاشان") < names(ctyGroup[1]).indexOf("لار"), "کاشان sits before لار, not at the end");
+    ok(names(ctyGroup[1]).indexOf("چابهار") < names(ctyGroup[1]).indexOf("خاش"), "چابهار sits before خاش, not at the end");
     eq(names(selHtml).length, 122, "122 options in total");
   } finally {
     globalThis.fetch = realFetch13;
