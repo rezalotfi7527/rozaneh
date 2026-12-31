@@ -166,21 +166,16 @@ export function jalaliLabel(date){
   return fa(j.jd) + " " + MONTHS[j.jm - 1];
 }
 
-/* Sleep per local day (ms), splitting Sleeping segments at midnight so a
-   night's sleep counts toward both days it touches; naps add on top. */
+/* Sleep per local day (ms): a whole Sleeping segment counts toward the
+   day it ends — the wake-up day (Reza's choice, 2026-12-31) — so last
+   night's sleep sits beside today's mood; naps add on their own day.
+   A still-running sleep counts its elapsed time toward today. */
 export function sleepByDay(data, now){
   var out = {};
   segments(data, now).forEach(function(s){
-    if (s.act !== "Sleeping") return;
-    var t = s.start;
-    while (t < s.end) {
-      var d = new Date(t);
-      var nextMidnight = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime();
-      var chunkEnd = Math.min(s.end, nextMidnight);
-      var k = dayKey(d);
-      out[k] = (out[k] || 0) + (chunkEnd - t);
-      t = chunkEnd;
-    }
+    if (s.act !== "Sleeping" || s.end <= s.start) return;
+    var k = dayKey(new Date(s.end));
+    out[k] = (out[k] || 0) + (s.end - s.start);
   });
   return out;
 }

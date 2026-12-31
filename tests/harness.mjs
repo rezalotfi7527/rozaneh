@@ -809,7 +809,8 @@ renderCal();
       "skipped gap is never invented (only the 7h of work count)");
   }
 
-  // sleep: night split at midnight + afternoon nap on top
+  // sleep: whole night counts toward the wake-up day (his choice
+  // 2026-12-31) + afternoon nap on its own day
   {
     const d = H.emptyData();
     H.tapActivity(d, "Sleeping", "sleepy", at(2026, 12, 29, 23));
@@ -817,9 +818,18 @@ renderCal();
     H.tapActivity(d, "Sleeping", "sleepy", at(2026, 12, 30, 15));
     H.tapActivity(d, "Music", "calm", at(2026, 12, 30, 16)); // nap ends
     const byDay = H.sleepByDay(d, at(2026, 12, 30, 20));
-    eq(byDay["2026-12-29"], 1 * HOUR, "23:00→midnight counts 1h toward Dec 29");
-    eq(byDay["2026-12-30"], 8 * HOUR, "midnight→07:00 (7h) + nap (1h) = 8h on Dec 30");
-    eq(H.sleepToday(d, at(2026, 12, 30, 20)), 8 * HOUR, "sleepToday sums night + nap");
+    eq(byDay["2026-12-29"] || 0, 0, "nothing counts toward the night it started (Dec 29)");
+    eq(byDay["2026-12-30"], 9 * HOUR, "whole night 23:00→07:00 (8h) + nap (1h) = 9h on wake day Dec 30");
+    eq(H.sleepToday(d, at(2026, 12, 30, 20)), 9 * HOUR, "sleepToday sums last night + nap");
+    // his own example: Dec 31 nap 1h, night 23:00→05:00 = 6h on Jan 1
+    const d2 = H.emptyData();
+    H.tapActivity(d2, "Sleeping", "sleepy", at(2026, 12, 31, 15));
+    H.tapActivity(d2, "Coffee", "good", at(2026, 12, 31, 16));
+    H.tapActivity(d2, "Sleeping", "sleepy", at(2026, 12, 31, 23));
+    H.tapActivity(d2, "Coffee", "good", at(2027, 1, 1, 5));
+    const byDay2 = H.sleepByDay(d2, at(2027, 1, 1, 9));
+    eq(byDay2["2026-12-31"], 1 * HOUR, "Dec 31 keeps only the 1h nap");
+    eq(byDay2["2027-01-01"], 6 * HOUR, "Jan 1 gets the whole 6h night");
   }
 
   // water glasses + adjustable goal
@@ -928,7 +938,7 @@ renderCal();
   ok(html15.includes('id="panelHalMan"') && html15.includes('aria-controls="panelHalMan"'),
     "حال من panel + aria wiring in the shell");
   const sw15 = fs.readFileSync(path.join(ROOT, "sw.js"), "utf-8");
-  ok(sw15.includes("rozaneh-v15"), "service worker cache bumped to v15");
+  ok(sw15.includes("rozaneh-v16"), "service worker cache bumped to v16");
   ok(sw15.includes("src/lib/halman.js") && sw15.includes("src/components/HalMan.js"),
     "new files precached for offline");
   const css15 = fs.readFileSync(path.join(ROOT, "styles.css"), "utf-8");
