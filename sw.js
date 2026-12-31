@@ -1,14 +1,14 @@
 /* Rozaneh service worker — makes the app open offline after one online visit */
-var CACHE='rozaneh-v14';
+var CACHE='rozaneh-v15';
 var ASSETS=['./','index.html','styles.css','manifest.json','icon.svg',
   'src/main.js','src/state.js','src/assets.js',
   'src/lib/dom.js','src/lib/jalaali.js','src/lib/hijri.js','src/lib/format.js',
-  'src/lib/history.js','src/lib/prices.js','src/lib/weather.js',
+  'src/lib/history.js','src/lib/prices.js','src/lib/weather.js','src/lib/halman.js',
   'src/data/calendar.js','src/data/quotes.js','src/data/assets.js','src/data/occasions.js',
   'src/components/Hero.js','src/components/Calendar.js','src/components/DayDetail.js',
   'src/components/QuoteCard.js','src/components/GoToDate.js','src/components/Themes.js',
   'src/components/PriceGrid.js','src/components/AddPanel.js','src/components/Tabs.js',
-  'src/components/Converter.js','src/components/ChartModal.js'];
+  'src/components/Converter.js','src/components/ChartModal.js','src/components/HalMan.js'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}).then(function(){return self.skipWaiting();}));
 });

@@ -746,5 +746,257 @@ renderCal();
   }
 }
 
+/* ---------- 15. «حال من» personal section (2026-12-31) ----------
+   New tab next to تقویم / جیب خالی: Zeydi-style mood emoji grid + English
+   activity chips, state/duration model (tap Working 08:00, tap Sleeping
+   15:00 → 7h of work), gap-fill question (his choice), sleep = sum of
+   Sleeping durations split at midnight, water glasses that fill blue with
+   an adjustable goal, notes anytime, weekly/monthly report (mood + sleep
+   + activities) with chart, mood calendar, backup export/import.
+   NOT included (he rejected each): diary, countdown, streaks, sleep goal. */
+{
+  const H = await import("../src/lib/halman.js");
+  const { initHalMan } = await import("../src/components/HalMan.js");
+  const HOUR = 36e5, MIN = 6e4;
+  const at = (y, mo, d, h, mi = 0) => new Date(y, mo - 1, d, h, mi).getTime();
+
+  eq(H.MOODS.length, 20, "20 mood emojis");
+  ok(H.MOODS.every((m) => m.emoji && m.label && typeof m.score === "number"), "every mood has emoji, Persian label, score");
+  eq(H.ACTIVITIES.length, 20, "20 activities");
+  ok(H.ACTIVITIES.some((a) => a.name === "Sleeping"), "Sleeping activity exists (his example taps it)");
+  ok(H.ACTIVITIES.every((a) => /^[\x20-\x7E]+$/.test(a.name)), "activity names stay in English");
+
+  // state/duration model: his exact example, Working 08:00 → Sleeping 15:00
+  {
+    const d = H.emptyData();
+    const t8 = at(2026, 12, 30, 8), t15 = at(2026, 12, 30, 15);
+    let r = H.tapActivity(d, "Working", "good", t8);
+    eq(r.gap, null, "first ever tap asks no gap question");
+    eq(H.currentEntry(d).act, "Working", "Working is the current activity");
+    r = H.tapActivity(d, "Sleeping", "tired", t15);
+    eq(r.gap, null, "switching directly asks no gap question");
+    const segs = H.segments(d, t15);
+    eq(segs[0].dur, 7 * HOUR, "Working 08:00→15:00 = 7 hours");
+    eq(H.currentEntry(d).act, "Sleeping", "Sleeping is now current");
+    // wake up: tap Coffee at 16:00 → nap duration computed
+    H.tapActivity(d, "Coffee", "good", at(2026, 12, 30, 16));
+    eq(H.segments(d, at(2026, 12, 30, 16))[1].dur, 1 * HOUR, "afternoon nap = 1 hour");
+    // tap the same activity again stops it
+    r = H.tapActivity(d, "Coffee", "good", at(2026, 12, 30, 16, 30));
+    eq(r.stopped, true, "tapping the running activity stops it");
+    eq(H.currentEntry(d), null, "nothing running after stop");
+    eq(H.segments(d, at(2026, 12, 30, 20))[2].dur, 30 * MIN, "stopped duration does not grow");
+    // restart within 15 minutes: no gap question
+    r = H.tapActivity(d, "Music", "calm", at(2026, 12, 30, 16, 40));
+    eq(r.gap, null, "restart within 15 minutes asks no gap question");
+    H.tapActivity(d, "Music", "calm", at(2026, 12, 30, 17)); // stop Music
+    // long gap: start something at 20:00, 3h after stopping → gap question
+    r = H.tapActivity(d, "Eating", "hungry", at(2026, 12, 30, 20));
+    ok(r.gap && r.gap.from === at(2026, 12, 30, 17) && r.gap.to === at(2026, 12, 30, 20),
+      "gap of 3h is reported for the fill question");
+    H.fillGap(d, r.gap, "Resting");
+    const resting = H.segments(d, at(2026, 12, 30, 20)).find((s) => s.act === "Resting");
+    eq(resting.dur, 3 * HOUR, "gap filled with Resting = 3 hours");
+    eq(resting.mood, null, "gap entry carries no invented mood");
+    eq(H.currentEntry(d).act, "Eating", "the new activity started at tap time, gap or not");
+    // skipped gap stays unrecorded
+    const d2 = H.emptyData();
+    H.tapActivity(d2, "Working", "good", at(2026, 12, 30, 8));
+    H.tapActivity(d2, "Working", "good", at(2026, 12, 30, 15)); // stop
+    const r2 = H.tapActivity(d2, "Coffee", "good", at(2026, 12, 30, 18));
+    ok(!!r2.gap, "skipped-gap setup reports the gap");
+    eq(H.segments(d2, at(2026, 12, 30, 18)).reduce((s, x) => s + x.dur, 0), 7 * HOUR,
+      "skipped gap is never invented (only the 7h of work count)");
+  }
+
+  // sleep: night split at midnight + afternoon nap on top
+  {
+    const d = H.emptyData();
+    H.tapActivity(d, "Sleeping", "sleepy", at(2026, 12, 29, 23));
+    H.tapActivity(d, "Coffee", "good", at(2026, 12, 30, 7)); // wake
+    H.tapActivity(d, "Sleeping", "sleepy", at(2026, 12, 30, 15));
+    H.tapActivity(d, "Music", "calm", at(2026, 12, 30, 16)); // nap ends
+    const byDay = H.sleepByDay(d, at(2026, 12, 30, 20));
+    eq(byDay["2026-12-29"], 1 * HOUR, "23:00→midnight counts 1h toward Dec 29");
+    eq(byDay["2026-12-30"], 8 * HOUR, "midnight→07:00 (7h) + nap (1h) = 8h on Dec 30");
+    eq(H.sleepToday(d, at(2026, 12, 30, 20)), 8 * HOUR, "sleepToday sums night + nap");
+  }
+
+  // water glasses + adjustable goal
+  {
+    const d = H.emptyData();
+    eq(d.waterGoal, 8, "water goal defaults to 8");
+    H.setWater(d, "2026-12-31", 5);
+    eq(H.waterCount(d, "2026-12-31"), 5, "water count stored per day");
+    eq(H.waterCount(d, "2026-12-30"), 0, "other days start empty (daily reset)");
+    eq(H.setWaterGoal(d, 10), 10, "goal adjustable");
+    eq(H.setWaterGoal(d, 99), 12, "goal clamped to 12");
+    eq(H.setWaterGoal(d, 1), 4, "goal clamped to 4");
+  }
+
+  // notes: anytime, newest first, delete
+  {
+    const d = H.emptyData();
+    H.addNote(d, "یادداشت اول", at(2026, 12, 30, 9));
+    H.addNote(d, "یادداشت دوم", at(2026, 12, 30, 10));
+    eq(d.notes.length, 2, "two notes kept (not one-per-day)");
+    eq(d.notes[0].text, "یادداشت دوم", "notes newest first");
+    eq(H.addNote(d, "   ", at(2026, 12, 30, 11)), null, "empty note rejected");
+    ok(H.deleteNote(d, at(2026, 12, 30, 9)), "note deleted by timestamp");
+    eq(d.notes.length, 1, "one note left after delete");
+  }
+
+  // report on seeded data: 7 days, rested days feel better
+  {
+    const d = H.emptyData();
+    const now = at(2026, 12, 31, 12);
+    // Dec 25..30: sleep 8h + good mood on 25/26/27, sleep 5h + tired/sad on
+    // 28/29, sleep 8h + laugh on 30; today Working since 08:00.
+    // (Sleep starts 23:00 the night before, so wake hour = sleepH - 1.)
+    [[25, 8, "good"], [26, 8, "good"], [27, 8, "calm"], [28, 5, "tired"], [29, 5, "sad"], [30, 8, "laugh"]]
+      .forEach(([day, sleepH, mood]) => {
+        H.tapActivity(d, "Sleeping", "sleepy", at(2026, 12, day - 1, 23));
+        H.tapActivity(d, "Working", mood, at(2026, 12, day, sleepH - 1));
+        H.tapActivity(d, "Working", mood, at(2026, 12, day, sleepH - 1 + 7)); // stop work
+      });
+    H.tapActivity(d, "Working", "good", at(2026, 12, 31, 8));
+    const rep = H.buildReport(d, "week", now);
+    eq(rep.days.length, 7, "weekly report covers 7 days");
+    eq(rep.hasData, true, "seeded report has data");
+    ok(rep.avgSleepMs > 6.5 * HOUR && rep.avgSleepMs < 7.5 * HOUR, "average sleep ≈ 7h", H.fmtDuration(rep.avgSleepMs));
+    ok(rep.best && rep.best.key === "2026-12-30", "best day is Dec 30 (laugh + 8h sleep)", rep.best && rep.best.key);
+    ok(rep.hardest && (rep.hardest.key === "2026-12-28" || rep.hardest.key === "2026-12-29"),
+      "hardest day is a short-sleep day", rep.hardest && rep.hardest.key);
+    eq(rep.topMood.id, "good", "most common mood is good");
+    ok(rep.topActivities.length && rep.topActivities[0].act === "Working", "Working tops activities by duration");
+    ok(!rep.topActivities.some((a) => a.act === "Sleeping"), "Sleeping excluded from activity ranking (own stat)");
+    ok(rep.bestDayActivities.some((a) => a.act === "Working"), "best-day activities include Working");
+    ok(!!rep.insight && rep.insight.includes("۷ ساعت"), "insight line supported by the data", rep.insight || "none");
+    const repM = H.buildReport(d, "month", now);
+    eq(repM.days.length, 10, "monthly report covers Dey 1..10 (Dec 31 = 10 Dey)");
+    const empty = H.buildReport(H.emptyData(), "week", now);
+    eq(empty.hasData, false, "empty report has no data (gentle empty state, no fake numbers)");
+    eq(empty.avgSleepMs, null, "empty report average sleep is null");
+    eq(empty.insight, null, "empty report has no insight");
+  }
+
+  // mood calendar + score colours
+  {
+    const d = H.emptyData();
+    const now = at(2026, 12, 31, 12); // 10 Dey 1405
+    H.tapActivity(d, "Coffee", "laugh", at(2026, 12, 30, 9));
+    H.tapActivity(d, "Coffee", "laugh", at(2026, 12, 30, 10));
+    H.tapActivity(d, "Working", "angry", at(2026, 12, 31, 8));
+    const cal = H.moodCalendar(d, now);
+    eq(cal.monthName, "دی", "mood calendar is Dey");
+    eq(cal.cells.length, 30, "Dey has 30 cells");
+    eq(cal.cells[8].emoji, "😆", "9 Dey (Dec 30) shows laugh emoji");
+    eq(cal.cells[9].emoji, "😡", "10 Dey (Dec 31) shows angry emoji");
+    eq(cal.cells[9].isToday, true, "today cell flagged");
+    eq(cal.cells[0].emoji, null, "day without entries stays plain");
+    eq(H.scoreClass(2), "hm-p2", "score +2 → strong positive class");
+    eq(H.scoreClass(0), "hm-n0", "score 0 → neutral class");
+    eq(H.scoreClass(-2), "hm-m2", "score -2 → strong negative class");
+    eq(H.scoreClass(null), "", "no score → no colour class");
+  }
+
+  // backup export/import round-trip
+  {
+    const d = H.emptyData();
+    H.tapActivity(d, "Working", "good", at(2026, 12, 31, 8));
+    H.setWater(d, "2026-12-31", 5);
+    H.setWaterGoal(d, 10);
+    H.addNote(d, "سلام", at(2026, 12, 31, 9));
+    const back = H.parseImport(H.serialize(d));
+    ok(!!back, "export parses back");
+    eq(back.entries.length, 1, "round-trip keeps entries");
+    eq(back.water["2026-12-31"], 5, "round-trip keeps water");
+    eq(back.waterGoal, 10, "round-trip keeps goal");
+    eq(back.notes[0].text, "سلام", "round-trip keeps notes");
+    eq(H.parseImport("not json"), null, "garbage import rejected");
+    eq(H.parseImport('{"app":"other","data":{}}'), null, "foreign file rejected");
+  }
+
+  eq(H.fmtDuration(7 * HOUR), "۷ ساعت", "fmtDuration 7h");
+  eq(H.fmtDuration(7.5 * HOUR), "۷ ساعت و نیم", "fmtDuration 7.5h");
+  eq(H.fmtDuration(45 * MIN), "۴۵ دقیقه", "fmtDuration 45m");
+  eq(H.fmtClock(at(2026, 12, 31, 15, 5)), "۱۵:۰۵", "fmtClock Persian digits");
+
+  // shell + service worker wiring
+  const html15 = fs.readFileSync(path.join(ROOT, "index.html"), "utf-8");
+  ok(html15.includes('id="tabHalMan"') && html15.includes("حال من"), "حال من tab exists in the shell");
+  ok(html15.includes('id="panelHalMan"') && html15.includes('aria-controls="panelHalMan"'),
+    "حال من panel + aria wiring in the shell");
+  const sw15 = fs.readFileSync(path.join(ROOT, "sw.js"), "utf-8");
+  ok(sw15.includes("rozaneh-v15"), "service worker cache bumped to v15");
+  ok(sw15.includes("src/lib/halman.js") && sw15.includes("src/components/HalMan.js"),
+    "new files precached for offline");
+  const css15 = fs.readFileSync(path.join(ROOT, "styles.css"), "utf-8");
+  ok(css15.includes(".hm-glass-fill") && css15.includes("#2f9be8"), "water glasses fill blue");
+  ok(css15.includes(".hm-mood.on") && css15.includes(".hm-act.on"), "selected mood/activity highlighted");
+  ok(css15.includes(".hm-cal-cell.hm-p2") && css15.includes(".hm-cal-cell.hm-m2"), "mood calendar colour classes exist");
+
+  // tab switching with three tabs; original boolean semantics unchanged
+  setTab("halman");
+  eq(doc.getElementById("tabHalMan").getAttribute("aria-selected"), "true", "حال من tab aria-selected=true");
+  eq(doc.getElementById("tabCal").getAttribute("aria-selected"), "false", "calendar tab deselected");
+  ok(doc.getElementById("panelHalMan").classList.contains("on"), "حال من panel shown");
+  ok(!doc.getElementById("panelCal").classList.contains("on"), "calendar panel hidden");
+  openSettings();
+  ok(!doc.getElementById("panelHalMan").classList.contains("on"), "settings hides حال من panel");
+  eq(doc.getElementById("tabHalMan").getAttribute("aria-selected"), "false", "no tab selected in settings (حال من too)");
+  setTab(false);
+  ok(doc.getElementById("panelCal").classList.contains("on"), "back to calendar still works");
+  setTab(true);
+  ok(doc.getElementById("panelPrice").classList.contains("on"), "prices tab still works");
+  setTab(false);
+
+  // DOM render with seeded data (relative to real now)
+  {
+    const now = Date.now();
+    const seed = H.emptyData();
+    H.tapActivity(seed, "Sleeping", "sleepy", now - 26 * HOUR);
+    H.tapActivity(seed, "Coffee", "good", now - 18 * HOUR);
+    H.tapActivity(seed, "Working", "good", now - 2 * HOUR);
+    H.setWater(seed, H.dayKey(new Date(now)), 5);
+    H.addNote(seed, "یادداشت آزمایشی", now - HOUR);
+    seed.lastMood = "good";
+    localStorage.setItem(H.HALMAN_KEY, JSON.stringify(seed));
+    initHalMan();
+    const logHtml = doc.getElementById("hmLog").innerHTML;
+    ok(logHtml.includes("😍") && logHtml.includes("عاشق"), "mood grid renders emojis + Persian labels");
+    ok(logHtml.includes("Working") && logHtml.includes("Sleeping"), "activity chips render in English");
+    ok(doc.getElementById("hmNow").innerHTML.includes("Working"), "current activity shown");
+    const waterHtml = doc.getElementById("hmWater").innerHTML;
+    eq((waterHtml.match(/hm-glass full/g) || []).length, 5, "5 glasses filled");
+    eq((waterHtml.match(/data-glass=/g) || []).length, 8, "8 glasses for goal 8");
+    ok(doc.getElementById("hmNoteList").innerHTML.includes("یادداشت آزمایشی"), "note listed");
+    const repHtml = doc.getElementById("hmReport").innerHTML;
+    ok(repHtml.includes("hm-chart-bar"), "report chart bars render");
+    ok(repHtml.includes("میانگین خواب"), "report average sleep renders");
+    ok(doc.getElementById("hmCal").innerHTML.includes("hm-cal-cell"), "mood calendar renders");
+    ok(doc.getElementById("hmBackup").innerHTML.includes("دانلود پشتیبان"), "backup export button renders");
+    // tap a glass → fills one more
+    const glasses = doc.getElementById("hmWater").querySelectorAll("[data-glass]");
+    glasses[5].click();
+    eq((doc.getElementById("hmWater").innerHTML.match(/hm-glass full/g) || []).length, 6,
+      "tapping an empty glass fills it");
+    // tap a mood → becomes selected
+    const moods = doc.getElementById("hmLog").querySelectorAll("[data-mood]");
+    moods.find((b) => b.getAttribute("data-mood") === "laugh").click();
+    ok(doc.getElementById("hmLog").innerHTML.includes('data-mood="laugh"'), "mood grid re-renders after tap");
+    eq(JSON.parse(localStorage.getItem(H.HALMAN_KEY)).lastMood, "laugh", "selected mood persisted");
+    // tap a different activity → it becomes current
+    const acts = doc.getElementById("hmLog").querySelectorAll("[data-act]");
+    acts.find((b) => b.getAttribute("data-act") === "Music").click();
+    ok(doc.getElementById("hmNow").innerHTML.includes("Music"), "tapping an activity starts it");
+    // tap it again → stops
+    const acts2 = doc.getElementById("hmLog").querySelectorAll("[data-act]");
+    acts2.find((b) => b.getAttribute("data-act") === "Music").click();
+    ok(doc.getElementById("hmNow").innerHTML.includes("ثبت نشده"), "tapping it again stops it");
+    localStorage.removeItem(H.HALMAN_KEY);
+  }
+}
+
 console.log(`\nHARNESS: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

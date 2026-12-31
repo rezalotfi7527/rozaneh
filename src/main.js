@@ -14,6 +14,7 @@ import { initChartModal } from "./components/ChartModal.js";
 import { initConverter } from "./components/Converter.js";
 import { refreshPrices } from "./lib/prices.js";
 import { initWeather } from "./lib/weather.js";
+import { initHalMan } from "./components/HalMan.js";
 
 initThemes();
 initGoToDate();
@@ -23,6 +24,7 @@ initTabs();
 initAddPanel();
 initChartModal();
 initConverter();
+initHalMan();
 
 renderToday(); renderCal(); renderPrices(); renderAdd();
 initWeather();

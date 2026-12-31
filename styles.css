@@ -207,3 +207,75 @@ html.force-dark{color-scheme:dark;--bg:#0e1319;--card:#171f29;--ink:#eef3f8;--mu
 html.force-dark .cal,html.force-dark .card,html.force-dark .phead,html.force-dark .src,html.force-dark .pcard,html.force-dark .addpanel,html.force-dark .converter,html.force-dark .chartBox,html.force-dark footer{background:rgba(23,31,41,.72);border-color:rgba(255,255,255,.12)}
 html.force-light{--bg:#f4f6f8;--card:#ffffff;--ink:#17202b;--muted:#6b7684;--line:#e5e9ee;--chip:#eef2f5;--shadow:0 10px 30px rgba(20,35,55,.08)}
 @media (max-width:380px){.pcard .pr{font-size:20px}.hero .mname{font-size:36px}}
+
+/* «حال من» — personal mood / activity / sleep / water / notes.
+   Same frosted glass cards as the calendar (.card); inner elements use
+   the theme vars so the dark theme keeps working. */
+.hm-title{font-family:Lalezar,Vazirmatn,sans-serif;font-size:30px;line-height:1.2}
+.hm-now-line{font-size:17px;font-weight:800;margin-top:4px}
+.hm-sub{color:var(--muted);font-size:13.5px;margin-top:4px;line-height:1.9}
+.hm-h{font-weight:800;font-size:16px;margin:14px 0 10px}
+.hm-h:first-child{margin-top:0}
+.hm-moods{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.hm-mood{border:1px solid var(--line);background:var(--chip);border-radius:16px;padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink);min-height:64px}
+.hm-mood .hm-emoji{font-size:28px;line-height:1.15}
+.hm-mood .hm-mlabel{font-size:11px;font-weight:700;color:var(--muted)}
+.hm-mood.on{background:var(--accent);border-color:var(--accent)}
+.hm-mood.on .hm-mlabel{color:#fff}
+.hm-acts{display:flex;flex-wrap:wrap;gap:8px}
+.hm-act{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;min-height:44px}
+.hm-act.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.hm-hint{color:var(--muted);font-size:12.5px;margin-top:10px}
+.hm-gap{margin-top:14px;background:var(--chip);border-radius:16px;padding:12px}
+.hm-gap-q{font-weight:800;font-size:15px;margin-bottom:10px}
+.hm-skip{border:0;background:transparent;color:var(--muted);font-weight:800;font-size:14px;margin-top:10px;padding:6px 2px}
+/* water glasses: empty glasses that fill blue when tapped (Reza's idea) */
+.hm-glasses{display:flex;flex-wrap:wrap;gap:6px}
+.hm-glass{border:0;background:transparent;padding:4px;min-height:56px;width:48px}
+.hm-glass svg{width:40px;height:48px;display:block;margin:0 auto}
+.hm-glass-body{fill:rgba(47,155,232,.07);stroke:var(--muted);stroke-width:2}
+.hm-glass-fill{fill:#2f9be8}
+.hm-water-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:14px;font-weight:700;flex-wrap:wrap}
+.hm-goal{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.hm-goal button{width:40px;height:40px;min-height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;font-weight:800}
+.hm-goal b{color:var(--ink);min-width:20px;text-align:center}
+/* notes */
+#hmNotes textarea{width:100%;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-family:inherit;font-size:15px;padding:10px 12px;resize:vertical}
+#hmNoteAdd{border:0;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;padding:10px 20px;font-size:15px;margin-top:8px}
+.hm-note{border-top:1px solid var(--line);padding:10px 0 2px;margin-top:10px}
+.hm-note-text{font-size:15px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.hm-note-meta{color:var(--muted);font-size:12.5px;display:flex;align-items:center;gap:6px}
+.hm-note-del{border:0;background:transparent;color:var(--muted);font-size:18px;width:40px;height:40px;min-height:40px;margin-inline-start:auto}
+/* report */
+.hm-rep-toggle{display:flex;gap:6px;margin-bottom:12px}
+.hm-rep-toggle button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 16px;font-weight:800;font-size:14px;color:var(--ink)}
+.hm-rep-toggle button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.hm-chart{display:flex;gap:4px;align-items:flex-end;direction:ltr}
+.hm-chart-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.hm-chart-emoji{font-size:19px;line-height:1.2;height:24px}
+.hm-chart-dot{width:10px;height:10px;border-radius:50%;background:var(--line);margin:7px 0}
+.hm-chart-dot.hm-p2{background:#12805c}.hm-chart-dot.hm-p1{background:#5cb85c}
+.hm-chart-dot.hm-n0{background:#e0a800}.hm-chart-dot.hm-m1{background:#e07a4a}
+.hm-chart-dot.hm-m2{background:#d33a2c}
+.hm-chart-barwrap{width:100%;max-width:34px;height:90px;display:flex;align-items:flex-end;background:var(--chip);border-radius:8px;overflow:hidden}
+.hm-chart-bar{width:100%;background:var(--accent);border-radius:8px 8px 0 0;min-height:0}
+.hm-chart-label{font-size:10.5px;color:var(--muted);font-weight:700;height:16px;white-space:nowrap}
+.hm-stats{margin-top:12px;display:flex;flex-direction:column;gap:7px;font-size:15px;line-height:1.9}
+.hm-insight{background:var(--chip);border-radius:12px;padding:9px 12px;font-weight:700}
+/* mood calendar */
+.hm-cal-dow,.hm-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.hm-cal-dow div{text-align:center;color:var(--muted);font-size:12px;font-weight:700;padding:2px 0 6px}
+.hm-cal-cell{border-radius:12px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--chip)}
+.hm-cal-cell.empty{background:transparent}
+.hm-cal-cell.today{outline:2px solid var(--accent);outline-offset:-2px}
+.hm-cal-day{font-size:13px;font-weight:800;line-height:1.1}
+.hm-cal-emoji{font-size:17px;line-height:1.15}
+.hm-cal-cell.hm-p2{background:rgba(18,128,92,.38)}
+.hm-cal-cell.hm-p1{background:rgba(18,128,92,.18)}
+.hm-cal-cell.hm-n0{background:rgba(224,168,0,.22)}
+.hm-cal-cell.hm-m1{background:rgba(224,122,74,.30)}
+.hm-cal-cell.hm-m2{background:rgba(211,58,44,.34)}
+/* backup */
+.hm-backup-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.hm-backup-row button{border:0;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;padding:10px 18px;font-size:15px}
+.hm-backup-row button.ghost{background:var(--chip);color:var(--ink)}
